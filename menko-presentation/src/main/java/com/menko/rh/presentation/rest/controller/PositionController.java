@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 public class PositionController {
 
     private final PositionUseCase positionUseCase;
+    private final FilialeAccessGuard filialeAccessGuard;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_RH')")
@@ -38,6 +39,7 @@ public class PositionController {
             @PathVariable UUID filialeId,
             @Valid @RequestBody CreatePositionRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         Position position = positionUseCase.createPosition(new PositionUseCase.CreatePositionCommand(
                 filialeId, request.departmentId(), request.title(), request.code(),
                 request.description(), request.responsibilities(), request.requiredQualifications(),
@@ -53,6 +55,7 @@ public class PositionController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdatePositionRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         Position position = positionUseCase.updatePosition(new PositionUseCase.UpdatePositionCommand(
                 id, filialeId, request.title(), request.description(),
                 request.responsibilities(), request.requiredQualifications(),
@@ -65,7 +68,9 @@ public class PositionController {
     @Operation(summary = "Obtenir un poste par ID")
     public ResponseEntity<ApiResponse<PositionResponse>> getById(
             @PathVariable UUID filialeId,
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         return ResponseEntity.ok(ApiResponse.ok(toResponse(positionUseCase.getById(id, filialeId))));
     }
 
@@ -75,7 +80,9 @@ public class PositionController {
     public ResponseEntity<ApiResponse<List<PositionResponse>>> list(
             @PathVariable UUID filialeId,
             @RequestParam(required = false) UUID departmentId,
-            @RequestParam(defaultValue = "false") boolean activeOnly) {
+            @RequestParam(defaultValue = "false") boolean activeOnly,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         List<Position> positions = departmentId != null
                 ? positionUseCase.listByDepartment(departmentId, filialeId, activeOnly)
                 : positionUseCase.listByFiliale(filialeId, activeOnly);
@@ -89,6 +96,7 @@ public class PositionController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         positionUseCase.activate(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Poste activé"));
     }
@@ -100,6 +108,7 @@ public class PositionController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         positionUseCase.deactivate(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Poste désactivé"));
     }

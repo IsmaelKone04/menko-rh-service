@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 public class DepartmentController {
 
     private final DepartmentUseCase departmentUseCase;
+    private final FilialeAccessGuard filialeAccessGuard;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_RH')")
@@ -39,6 +40,7 @@ public class DepartmentController {
             @PathVariable UUID filialeId,
             @Valid @RequestBody CreateDepartmentRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         Department dept = departmentUseCase.createDepartment(new DepartmentUseCase.CreateDepartmentCommand(
                 filialeId, request.parentId(), request.nom(), request.code(),
                 request.description(), currentUser.getId()));
@@ -53,6 +55,7 @@ public class DepartmentController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateDepartmentRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         Department dept = departmentUseCase.updateDepartment(new DepartmentUseCase.UpdateDepartmentCommand(
                 id, filialeId, request.nom(), request.description(), currentUser.getId()));
         return ResponseEntity.ok(ApiResponse.ok("Département mis à jour", toResponse(dept)));
@@ -63,7 +66,9 @@ public class DepartmentController {
     @Operation(summary = "Obtenir un département par ID")
     public ResponseEntity<ApiResponse<DepartmentResponse>> getById(
             @PathVariable UUID filialeId,
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         return ResponseEntity.ok(ApiResponse.ok(toResponse(departmentUseCase.getById(id, filialeId))));
     }
 
@@ -72,7 +77,9 @@ public class DepartmentController {
     @Operation(summary = "Lister les départements d'une filiale")
     public ResponseEntity<ApiResponse<List<DepartmentResponse>>> list(
             @PathVariable UUID filialeId,
-            @RequestParam(defaultValue = "false") boolean activeOnly) {
+            @RequestParam(defaultValue = "false") boolean activeOnly,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         List<DepartmentResponse> result = departmentUseCase.listByFiliale(filialeId, activeOnly)
                 .stream().map(this::toResponse).collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.ok(result));
@@ -83,7 +90,9 @@ public class DepartmentController {
     @Operation(summary = "Lister les sous-départements")
     public ResponseEntity<ApiResponse<List<DepartmentResponse>>> listChildren(
             @PathVariable UUID filialeId,
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         List<DepartmentResponse> result = departmentUseCase.listChildren(id, filialeId)
                 .stream().map(this::toResponse).collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.ok(result));
@@ -97,6 +106,7 @@ public class DepartmentController {
             @PathVariable UUID id,
             @Valid @RequestBody AssignManagerRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         departmentUseCase.assignManager(id, filialeId, request.managerUserId(), currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Manager affecté avec succès"));
     }
@@ -108,6 +118,7 @@ public class DepartmentController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         departmentUseCase.activate(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Département activé"));
     }
@@ -119,6 +130,7 @@ public class DepartmentController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         departmentUseCase.deactivate(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Département désactivé"));
     }

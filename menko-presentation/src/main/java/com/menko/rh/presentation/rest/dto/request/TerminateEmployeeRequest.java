@@ -1,6 +1,7 @@
 package com.menko.rh.presentation.rest.dto.request;
 
 import com.menko.rh.domain.model.CareerChangeType;
+import com.menko.rh.presentation.rest.validation.ValidTerminationChangeType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -16,5 +17,6 @@ public record TerminateEmployeeRequest(
         String terminationReason,
 
         @NotNull(message = "Le type de fin de contrat est obligatoire")
+        @ValidTerminationChangeType
         CareerChangeType changeType
 ) {}

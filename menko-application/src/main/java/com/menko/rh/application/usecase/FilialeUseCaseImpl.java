@@ -47,12 +47,14 @@ public class FilialeUseCaseImpl implements FilialeUseCase {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Filiale getById(UUID id) {
         return filialeRepository.findById(id)
                 .orElseThrow(() -> new FilialeNotFoundException(id.toString()));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Filiale> listAll() {
         return filialeRepository.findAll();
     }

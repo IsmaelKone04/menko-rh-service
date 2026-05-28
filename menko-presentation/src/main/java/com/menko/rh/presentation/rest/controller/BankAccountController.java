@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 public class BankAccountController {
 
     private final BankAccountUseCase bankAccountUseCase;
+    private final FilialeAccessGuard filialeAccessGuard;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_RH')")
@@ -39,6 +40,7 @@ public class BankAccountController {
             @PathVariable UUID employeeId,
             @Valid @RequestBody CreateBankAccountRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         BankAccount account = bankAccountUseCase.create(new BankAccountUseCase.CreateBankAccountCommand(
                 employeeId, filialeId, request.bankName(), request.accountHolderName(),
                 request.accountNumber(), request.iban(), request.swiftCode(),
@@ -55,6 +57,7 @@ public class BankAccountController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateBankAccountRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         BankAccount account = bankAccountUseCase.update(new BankAccountUseCase.UpdateBankAccountCommand(
                 id, employeeId, filialeId, request.bankName(), request.accountHolderName(),
                 request.accountNumber(), request.iban(), request.swiftCode(),
@@ -67,7 +70,9 @@ public class BankAccountController {
     @Operation(summary = "Lister les comptes bancaires d'un employé")
     public ResponseEntity<ApiResponse<List<BankAccountResponse>>> list(
             @PathVariable UUID filialeId,
-            @PathVariable UUID employeeId) {
+            @PathVariable UUID employeeId,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         List<BankAccountResponse> accounts = bankAccountUseCase.listByEmployee(employeeId, filialeId)
                 .stream().map(this::toResponse).collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.ok(accounts));
@@ -81,6 +86,7 @@ public class BankAccountController {
             @PathVariable UUID employeeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         bankAccountUseCase.setPrimary(id, employeeId, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Compte principal défini"));
     }
@@ -93,6 +99,7 @@ public class BankAccountController {
             @PathVariable UUID employeeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         bankAccountUseCase.deactivate(id, employeeId, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Compte bancaire désactivé"));
     }
@@ -103,8 +110,8 @@ public class BankAccountController {
                 .employeeId(b.getEmployeeId())
                 .bankName(b.getBankName())
                 .accountHolderName(b.getAccountHolderName())
-                .accountNumber(b.getAccountNumber())
-                .iban(b.getIban())
+                .accountNumber(mask(b.getAccountNumber()))
+                .iban(mask(b.getIban()))
                 .swiftCode(b.getSwiftCode())
                 .bankBranch(b.getBankBranch())
                 .primary(b.isPrimary())
@@ -112,5 +119,10 @@ public class BankAccountController {
                 .createdAt(b.getCreatedAt())
                 .updatedAt(b.getUpdatedAt())
                 .build();
+    }
+
+    private String mask(String value) {
+        if (value == null || value.length() <= 4) return "****";
+        return "****" + value.substring(value.length() - 4);
     }
 }

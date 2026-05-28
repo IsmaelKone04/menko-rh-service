@@ -5,6 +5,7 @@ import com.menko.rh.domain.port.in.AuditUseCase;
 import com.menko.rh.domain.port.out.AuditLogRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ public class AuditUseCaseImpl implements AuditUseCase {
     private final AuditLogRepositoryPort auditLogRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public AuditLogPage searchLogs(AuditFilter filter, int page, int size) {
         List<AuditLog> logs = auditLogRepository.search(
                 filter.actorId(), filter.action(), filter.entityType(),

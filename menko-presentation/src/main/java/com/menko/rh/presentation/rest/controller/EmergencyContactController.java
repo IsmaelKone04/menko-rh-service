@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 public class EmergencyContactController {
 
     private final EmergencyContactUseCase emergencyContactUseCase;
+    private final FilialeAccessGuard filialeAccessGuard;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_RH')")
@@ -39,6 +40,7 @@ public class EmergencyContactController {
             @PathVariable UUID employeeId,
             @Valid @RequestBody CreateEmergencyContactRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         EmergencyContact contact = emergencyContactUseCase.create(new EmergencyContactUseCase.CreateEmergencyContactCommand(
                 employeeId, filialeId, request.name(), request.relationship(),
                 request.phonePrimary(), request.phoneSecondary(), request.email(), request.primary()));
@@ -54,6 +56,7 @@ public class EmergencyContactController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateEmergencyContactRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         EmergencyContact contact = emergencyContactUseCase.update(new EmergencyContactUseCase.UpdateEmergencyContactCommand(
                 id, employeeId, filialeId, request.name(), request.relationship(),
                 request.phonePrimary(), request.phoneSecondary(), request.email()));
@@ -65,7 +68,9 @@ public class EmergencyContactController {
     @Operation(summary = "Lister les contacts d'urgence d'un employé")
     public ResponseEntity<ApiResponse<List<EmergencyContactResponse>>> list(
             @PathVariable UUID filialeId,
-            @PathVariable UUID employeeId) {
+            @PathVariable UUID employeeId,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         List<EmergencyContactResponse> contacts = emergencyContactUseCase.listByEmployee(employeeId, filialeId)
                 .stream().map(this::toResponse).collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.ok(contacts));
@@ -79,6 +84,7 @@ public class EmergencyContactController {
             @PathVariable UUID employeeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         emergencyContactUseCase.setPrimary(id, employeeId, filialeId);
         return ResponseEntity.ok(ApiResponse.ok("Contact principal défini"));
     }
@@ -91,6 +97,7 @@ public class EmergencyContactController {
             @PathVariable UUID employeeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         emergencyContactUseCase.delete(id, employeeId, filialeId);
         return ResponseEntity.ok(ApiResponse.ok("Contact d'urgence supprimé"));
     }

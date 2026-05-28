@@ -3,12 +3,14 @@ package com.menko.rh.infrastructure.security.filter;
 import com.bucket4j.Bandwidth;
 import com.bucket4j.Bucket;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -19,20 +21,31 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class RateLimitingFilter extends OncePerRequestFilter {
 
     private final ObjectMapper objectMapper;
-    private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();
+    private final boolean trustProxy;
 
-    // Rate limits : 20 req/min pour auth, 100 req/min pour les autres
-    private static final int AUTH_LIMIT = 20;
+    // Auth endpoints: 5 req/min to prevent brute force
+    private static final int AUTH_LIMIT = 5;
     private static final int GENERAL_LIMIT = 100;
     private static final Duration WINDOW = Duration.ofMinutes(1);
+
+    // Caffeine cache: max 50 000 IPs, eviction after 5 min idle to prevent memory exhaustion under attack
+    private final Cache<String, Bucket> bucketCache = Caffeine.newBuilder()
+            .maximumSize(50_000)
+            .expireAfterAccess(5, TimeUnit.MINUTES)
+            .build();
+
+    public RateLimitingFilter(ObjectMapper objectMapper,
+                               @Value("${app.security.trust-proxy:false}") boolean trustProxy) {
+        this.objectMapper = objectMapper;
+        this.trustProxy = trustProxy;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -45,7 +58,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         String bucketKey = (isAuthEndpoint ? "auth:" : "api:") + clientIp;
         int limit = isAuthEndpoint ? AUTH_LIMIT : GENERAL_LIMIT;
 
-        Bucket bucket = buckets.computeIfAbsent(bucketKey,
+        Bucket bucket = bucketCache.get(bucketKey,
                 k -> Bucket.builder()
                         .addLimit(Bandwidth.builder()
                                 .capacity(limit)
@@ -73,9 +86,11 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private String extractClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
-            return xForwardedFor.split(",")[0].trim();
+        if (trustProxy) {
+            String xForwardedFor = request.getHeader("X-Forwarded-For");
+            if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+                return xForwardedFor.split(",")[0].trim();
+            }
         }
         return request.getRemoteAddr();
     }

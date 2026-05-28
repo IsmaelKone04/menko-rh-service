@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 public class EmployeeController {
 
     private final EmployeeUseCase employeeUseCase;
+    private final FilialeAccessGuard filialeAccessGuard;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_RH')")
@@ -36,6 +37,7 @@ public class EmployeeController {
             @PathVariable UUID filialeId,
             @Valid @RequestBody CreateEmployeeRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         Employee employee = employeeUseCase.createEmployee(new EmployeeUseCase.CreateEmployeeCommand(
                 request.userId(), filialeId, request.departmentId(), request.positionId(),
                 request.managerId(), request.firstName(), request.lastName(),
@@ -56,6 +58,7 @@ public class EmployeeController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateEmployeeRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         Employee employee = employeeUseCase.updateEmployee(new EmployeeUseCase.UpdateEmployeeCommand(
                 id, filialeId, request.firstName(), request.lastName(),
                 request.dateOfBirth(), request.gender(), request.nationality(),
@@ -70,7 +73,9 @@ public class EmployeeController {
     @Operation(summary = "Obtenir un employé par ID")
     public ResponseEntity<ApiResponse<EmployeeResponse>> getById(
             @PathVariable UUID filialeId,
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         return ResponseEntity.ok(ApiResponse.ok(toResponse(employeeUseCase.getById(id, filialeId))));
     }
 
@@ -86,7 +91,9 @@ public class EmployeeController {
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "lastName,asc") String sort) {
+            @RequestParam(defaultValue = "lastName,asc") String sort,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         PagedResult<Employee> result = employeeUseCase.listByFiliale(
                 new EmployeeUseCase.EmployeeFilter(filialeId, departmentId, positionId, status, contractType, search),
                 page, size, sort);
@@ -101,7 +108,9 @@ public class EmployeeController {
     @Operation(summary = "Supprimer un employé")
     public ResponseEntity<ApiResponse<Void>> delete(
             @PathVariable UUID filialeId,
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         employeeUseCase.delete(id, filialeId);
         return ResponseEntity.ok(ApiResponse.ok("Employé supprimé"));
     }
@@ -114,6 +123,7 @@ public class EmployeeController {
             @PathVariable UUID id,
             @Valid @RequestBody PromoteEmployeeRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.promote(new EmployeeUseCase.PromoteCommand(
                 id, filialeId, request.newPositionId(), request.newDepartmentId(), currentUser.getId()));
         return ResponseEntity.ok(ApiResponse.ok("Promotion enregistrée", toCareerResponse(history)));
@@ -127,6 +137,7 @@ public class EmployeeController {
             @PathVariable UUID id,
             @Valid @RequestBody TransferEmployeeRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.transfer(new EmployeeUseCase.TransferCommand(
                 id, request.newFilialeId(), request.newDepartmentId(),
                 request.newPositionId(), currentUser.getId()));
@@ -141,6 +152,7 @@ public class EmployeeController {
             @PathVariable UUID id,
             @Valid @RequestBody ChangeContractRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.changeContract(new EmployeeUseCase.ChangeContractCommand(
                 id, filialeId, request.newContractType(), request.newEndDate(), currentUser.getId()));
         return ResponseEntity.ok(ApiResponse.ok("Contrat modifié", toCareerResponse(history)));
@@ -153,6 +165,7 @@ public class EmployeeController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.suspend(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Employé suspendu", toCareerResponse(history)));
     }
@@ -164,6 +177,7 @@ public class EmployeeController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.goOnLeave(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Employé mis en congé", toCareerResponse(history)));
     }
@@ -175,6 +189,7 @@ public class EmployeeController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.returnFromLeave(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Retour de congé enregistré", toCareerResponse(history)));
     }
@@ -186,6 +201,7 @@ public class EmployeeController {
             @PathVariable UUID filialeId,
             @PathVariable UUID id,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.endProbation(id, filialeId, currentUser.getId());
         return ResponseEntity.ok(ApiResponse.ok("Période d'essai terminée", toCareerResponse(history)));
     }
@@ -198,6 +214,7 @@ public class EmployeeController {
             @PathVariable UUID id,
             @Valid @RequestBody TerminateEmployeeRequest request,
             @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         CareerHistory history = employeeUseCase.terminate(new EmployeeUseCase.TerminateCommand(
                 id, filialeId, request.terminationDate(), request.terminationReason(),
                 request.changeType(), currentUser.getId()));
@@ -209,7 +226,9 @@ public class EmployeeController {
     @Operation(summary = "Consulter l'historique de carrière d'un employé")
     public ResponseEntity<ApiResponse<List<CareerHistoryResponse>>> listCareerHistory(
             @PathVariable UUID filialeId,
-            @PathVariable UUID id) {
+            @PathVariable UUID id,
+            @AuthenticationPrincipal User currentUser) {
+        filialeAccessGuard.assertAccess(filialeId, currentUser);
         List<CareerHistoryResponse> history = employeeUseCase.listCareerHistory(id, filialeId)
                 .stream().map(this::toCareerResponse).collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.ok(history));

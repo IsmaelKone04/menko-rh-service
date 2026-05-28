@@ -22,6 +22,7 @@ public class SessionUseCaseImpl implements SessionUseCase {
     private final LoginHistoryRepositoryPort loginHistoryRepository;
 
     @Override
+    @Transactional(readOnly = true)
     public List<RefreshToken> getActiveSessions(UUID userId) {
         return refreshTokenRepository.findActiveByUserId(userId);
     }
@@ -44,6 +45,7 @@ public class SessionUseCaseImpl implements SessionUseCase {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<LoginHistory> getLoginHistory(UUID userId, int page, int size) {
         return loginHistoryRepository.findByUserId(userId, page, size);
     }
