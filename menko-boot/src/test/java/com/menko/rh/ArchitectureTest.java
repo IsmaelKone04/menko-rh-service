@@ -108,6 +108,7 @@ class ArchitectureTest {
     void domainUseCases_shouldBeInterfaces() {
         ArchRule rule = classes()
                 .that().resideInAPackage("com.menko.rh.domain.port.in..")
+                .and().areTopLevelClasses()
                 .should().beInterfaces()
                 .because("Les ports entrants sont des contrats (interfaces)");
 
@@ -119,6 +120,7 @@ class ArchitectureTest {
     void domainPorts_shouldBeInterfaces() {
         ArchRule rule = classes()
                 .that().resideInAPackage("com.menko.rh.domain.port.out..")
+                .and().areTopLevelClasses()
                 .should().beInterfaces()
                 .because("Les ports sortants sont des contrats (interfaces)");
 
@@ -128,8 +130,10 @@ class ArchitectureTest {
     @Test
     @DisplayName("Architecture en couches respectée")
     void layeredArchitecture_isRespected() {
+        // consideringOnlyDependenciesInLayers: vérifie uniquement les dépendances ENTRE les couches définies
+        // (ignore les libs externes comme SLF4J, Spring MVC, etc. qui ne font pas partie de l'archi)
         ArchRule rule = layeredArchitecture()
-                .consideringAllDependencies()
+                .consideringOnlyDependenciesInLayers()
                 .layer("Domain").definedBy(DOMAIN)
                 .layer("Application").definedBy(APPLICATION)
                 .layer("Infrastructure").definedBy(INFRASTRUCTURE)

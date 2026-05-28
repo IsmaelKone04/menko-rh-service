@@ -42,6 +42,12 @@ spring:
           max-idle: 8
           min-idle: 0
 
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 12MB
+
   mail:
     host: ${SPRING_MAIL_HOST:localhost}
     port: ${SPRING_MAIL_PORT:1025}
@@ -72,6 +78,9 @@ app:
   # AES-256-GCM key (32-byte Base64). MUST be overridden via APP_ENCRYPTION_KEY in production.
   encryption:
     key: ${APP_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+  # Stockage fichiers (local en dev, surcharger APP_STORAGE_BASE_DIR en prod)
+  storage:
+    base-dir: ${APP_STORAGE_BASE_DIR:${user.home}/menko-rh/documents}
 
 # Actuator
 management:

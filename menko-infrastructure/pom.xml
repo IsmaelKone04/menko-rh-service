@@ -85,6 +85,12 @@
             <artifactId>caffeine</artifactId>
         </dependency>
 
+        <!-- SpringDoc OpenAPI -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
         <!-- Web (pour les filtres) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -15,6 +15,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @DisplayName("Test de démarrage du contexte Spring")
 class SpringContextTest {
 
+    static {
+        // docker-java envoie v1.32 par défaut ; Docker Desktop 4.74+ exige >= 1.40.
+        // System.setProperty est lu en priorité par DefaultDockerClientConfig avant l'env var.
+        System.setProperty("DOCKER_API_VERSION", "1.47");
+    }
+
     @Container
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine")

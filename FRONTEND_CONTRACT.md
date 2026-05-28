@@ -1,7 +1,7 @@
-# MENKO RH — Frontend Contract (Phase 2)
+# MENKO RH — Frontend Contract (Phase 3)
 
 > **Document vivant.** Mis à jour à chaque phase.
-> Version : `0.2.0` — Phase 2 Personnel & Structure organisationnelle
+> Version : `0.3.0` — Phase 3 Documents RH & Compétences
 > Date : 2026-05-28
 
 ---
@@ -13,10 +13,11 @@
 3. [Authentification](#3-authentification)
 4. [Endpoints Phase 1](#4-endpoints-phase-1)
 5. [Endpoints Phase 2](#5-endpoints-phase-2)
-6. [Codes d'erreur](#6-codes-derreur)
-7. [RBAC — Rôles & Permissions](#7-rbac--rôles--permissions)
-8. [Pagination](#8-pagination)
-9. [Headers obligatoires](#9-headers-obligatoires)
+6. [Endpoints Phase 3](#6-endpoints-phase-3)
+7. [Codes d'erreur](#7-codes-derreur)
+8. [RBAC — Rôles & Permissions](#8-rbac--rôles--permissions)
+9. [Pagination](#9-pagination)
+10. [Headers obligatoires](#10-headers-obligatoires)
 
 ---
 
@@ -1623,7 +1624,635 @@ Désactiver un compte bancaire (sans le supprimer — conservation de l'historiq
 
 ---
 
-## 6. Codes d'erreur
+## 6. Endpoints Phase 3
+
+> Modules : Documents RH (Module 3) et Compétences (Module 4).
+> Toutes les requêtes requièrent `Authorization: Bearer <accessToken>`.
+
+---
+
+### 6.1 Catégories de documents — `/api/v1/documents/categories`
+
+#### GET `/api/v1/documents/categories`
+
+Liste toutes les catégories de documents disponibles (référentiel global).
+
+**Accès :** Tout utilisateur authentifié
+
+**Response 200 :**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid",
+      "code": "CONTRACT",
+      "label": "Contrat de travail",
+      "description": "Contrats et avenants",
+      "requiresSensitiveRole": false
+    },
+    {
+      "id": "uuid",
+      "code": "CNPS",
+      "label": "Affiliation CNPS",
+      "description": "Documents CNPS et sécurité sociale",
+      "requiresSensitiveRole": true
+    }
+  ]
+}
+```
+
+**Catégories disponibles :**
+| Code | Label | `requiresSensitiveRole` |
+|---|---|---|
+| `CONTRACT` | Contrat de travail | false |
+| `DIPLOMA` | Diplôme et certifications | false |
+| `CV` | Curriculum Vitae | false |
+| `CNPS` | Affiliation CNPS | **true** |
+| `CERTIFICATE` | Certificats divers | false |
+| `SANCTION` | Document disciplinaire | **true** |
+| `MEDICAL` | Document médical | **true** |
+| `ID_CARD` | Pièce d'identité | false |
+| `OTHER` | Autre document | false |
+
+> **Note `requiresSensitiveRole` :** Les catégories marquées `true` nécessitent le rôle `SUPER_ADMIN` ou `ADMIN_RH`. Les rôles `MANAGER` et `RESPONSABLE_FILIALE` ne voient PAS ces documents.
+
+---
+
+### 6.2 Documents employé — `/api/v1/filiales/{filialeId}/employees/{employeeId}/documents`
+
+#### POST `/api/v1/filiales/{filialeId}/employees/{employeeId}/documents`
+
+Uploader un document pour un employé.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+> **Format :** `multipart/form-data` (pas `application/json`)
+
+**Champs multipart :**
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `file` | Fichier binaire | Oui | Le fichier à uploader |
+| `categoryId` | UUID (string) | Oui | ID de la catégorie |
+| `description` | string | Non | Note descriptive |
+
+**Contraintes fichier :**
+- Taille max : **10 Mo**
+- Types autorisés : `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `image/jpeg`, `image/png`
+- Si un document de la même catégorie existe déjà → nouvelle version créée automatiquement, ancienne désactivée
+
+**Exemple requête (fetch) :**
+```javascript
+const form = new FormData();
+form.append("file", fileInput.files[0]);
+form.append("categoryId", "uuid-categorie");
+form.append("description", "Contrat CDI signé le 01/01/2026");
+
+fetch(`/api/v1/filiales/${filialeId}/employees/${employeeId}/documents`, {
+  method: "POST",
+  headers: { "Authorization": `Bearer ${accessToken}` },
+  body: form   // Ne pas définir Content-Type manuellement
+});
+```
+
+**Response 201 :**
+```json
+{
+  "success": true,
+  "message": "Document uploadé avec succès",
+  "data": {
+    "id": "uuid",
+    "employeeId": "uuid",
+    "categoryId": "uuid",
+    "fileName": "contrat_cdi_2026.pdf",
+    "contentType": "application/pdf",
+    "fileSize": 245760,
+    "version": 1,
+    "isActive": true,
+    "description": "Contrat CDI signé le 01/01/2026",
+    "uploadedBy": "uuid-user-rh",
+    "uploadedAt": "2026-05-28T10:00:00Z",
+    "createdAt": "2026-05-28T10:00:00Z"
+  }
+}
+```
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 400 | `DOCUMENT_UPLOAD_FAILED` | Fichier > 10 Mo ou type MIME non autorisé |
+| 404 | `EMPLOYEE_NOT_FOUND` | Employé introuvable ou hors filiale |
+| 404 | `DOCUMENT_CATEGORY_NOT_FOUND` | Catégorie introuvable |
+| 403 | `PERMISSION_DENIED` | Rôle insuffisant |
+
+---
+
+#### GET `/api/v1/filiales/{filialeId}/employees/{employeeId}/documents`
+
+Lister les documents d'un employé.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`, `RESPONSABLE_FILIALE`, `MANAGER`
+
+**Query params :**
+| Paramètre | Défaut | Description |
+|---|---|---|
+| `categoryId` | _(aucun)_ | Filtrer par catégorie (UUID) |
+| `activeOnly` | `true` | Si `false`, inclut les documents archivés |
+
+**Response 200 :** Liste de `DocumentResponse` (même structure que le 201 ci-dessus)
+
+---
+
+#### GET `/api/v1/filiales/{filialeId}/employees/{employeeId}/documents/{documentId}`
+
+Détail d'un document.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`, `RESPONSABLE_FILIALE`, `MANAGER`
+
+**Response 200 :** `DocumentResponse`
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `DOCUMENT_NOT_FOUND` | Document introuvable ou appartenant à un autre employé |
+
+---
+
+#### GET `/api/v1/filiales/{filialeId}/employees/{employeeId}/documents/{documentId}/download`
+
+Télécharger le fichier binaire d'un document.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`, `RESPONSABLE_FILIALE`
+
+> **Format de réponse :** Binaire brut (pas d'enveloppe JSON). Les headers HTTP indiquent le type et le nom du fichier.
+
+**Response headers :**
+```
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="contrat_cdi_2026.pdf"
+Content-Length: 245760
+```
+
+**Response body :** Octets bruts du fichier
+
+**Exemple d'utilisation :**
+```javascript
+const resp = await fetch(url, { headers: { "Authorization": `Bearer ${token}` } });
+const blob = await resp.blob();
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = resp.headers.get("Content-Disposition").split("filename=")[1].replace(/"/g, "");
+link.click();
+```
+
+---
+
+#### DELETE `/api/v1/filiales/{filialeId}/employees/{employeeId}/documents/{documentId}`
+
+Archiver un document (soft delete — `isActive` passe à `false`, fichier conservé).
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+**Response 200 :**
+```json
+{ "success": true, "message": "Document archivé" }
+```
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `DOCUMENT_NOT_FOUND` | Document introuvable |
+| 403 | `PERMISSION_DENIED` | Rôle insuffisant |
+
+---
+
+### 6.3 Référentiel compétences — `/api/v1/skills`
+
+#### GET `/api/v1/skills/categories`
+
+Lister les catégories de compétences.
+
+**Accès :** Tout utilisateur authentifié
+
+**Query params :**
+| Paramètre | Défaut | Description |
+|---|---|---|
+| `activeOnly` | `true` | Si `false`, inclut les catégories inactives |
+
+**Response 200 :**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid",
+      "code": "DEV",
+      "label": "Développement logiciel",
+      "type": "TECHNICAL",
+      "description": "Compétences techniques de développement",
+      "active": true
+    }
+  ]
+}
+```
+
+**Valeurs de `type` :** `TECHNICAL` | `MANAGERIAL` | `TRANSVERSAL`
+
+---
+
+#### POST `/api/v1/skills/categories`
+
+Créer une catégorie de compétences.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+**Request body :**
+```json
+{
+  "code": "dev",
+  "label": "Développement logiciel",
+  "type": "TECHNICAL",
+  "description": "Compétences techniques de développement"
+}
+```
+
+**Validations :**
+- `code` : obligatoire — automatiquement converti en MAJUSCULES. Doit être unique.
+- `label` : obligatoire
+- `type` : obligatoire — `TECHNICAL` | `MANAGERIAL` | `TRANSVERSAL`
+
+**Response 201 :** `SkillCategoryResponse`
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 409 | `DUPLICATE_SKILL` | Code de catégorie déjà utilisé |
+| 400 | `VALIDATION_ERROR` | Champ obligatoire manquant |
+
+---
+
+#### GET `/api/v1/skills`
+
+Lister les compétences (paginé, avec filtres multi-critères).
+
+**Accès :** Tout utilisateur authentifié
+
+**Query params :**
+| Paramètre | Défaut | Description |
+|---|---|---|
+| `categoryId` | _(aucun)_ | Filtrer par catégorie (UUID) |
+| `type` | _(aucun)_ | `TECHNICAL` \| `MANAGERIAL` \| `TRANSVERSAL` |
+| `activeOnly` | `true` | Si `false`, inclut les compétences inactives |
+| `search` | _(aucun)_ | Recherche sur le libellé (contient) |
+| `page` | `0` | Numéro de page |
+| `size` | `20` | Taille de page |
+
+**Response 200 (paginée) :**
+```json
+{
+  "success": true,
+  "data": {
+    "content": [
+      {
+        "id": "uuid",
+        "categoryId": "uuid",
+        "code": "JAVA",
+        "label": "Java",
+        "description": "Langage Java SE/EE",
+        "active": true,
+        "createdAt": "2026-05-28T10:00:00Z"
+      }
+    ],
+    "page": 0,
+    "size": 20,
+    "totalElements": 42,
+    "totalPages": 3,
+    "first": true,
+    "last": false,
+    "sort": "createdAt,desc"
+  }
+}
+```
+
+---
+
+#### GET `/api/v1/skills/{id}`
+
+Détail d'une compétence.
+
+**Accès :** Tout utilisateur authentifié
+
+**Response 200 :** `SkillResponse`
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `SKILL_NOT_FOUND` | Compétence introuvable |
+
+---
+
+#### POST `/api/v1/skills`
+
+Créer une compétence dans une catégorie.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+**Request body :**
+```json
+{
+  "categoryId": "uuid-categorie",
+  "code": "spring_boot",
+  "label": "Spring Boot",
+  "description": "Framework Spring Boot 3.x"
+}
+```
+
+**Validations :**
+- `categoryId` : obligatoire, doit exister
+- `code` : obligatoire — automatiquement converti en MAJUSCULES. Doit être unique globalement.
+- `label` : obligatoire
+
+**Response 201 :** `SkillResponse`
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `SKILL_CATEGORY_NOT_FOUND` | Catégorie introuvable |
+| 409 | `DUPLICATE_SKILL` | Code de compétence déjà utilisé |
+
+---
+
+#### PUT `/api/v1/skills/{id}`
+
+Modifier le libellé, la description ou l'état d'une compétence.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+**Request body :**
+```json
+{
+  "label": "Spring Boot 3.x",
+  "description": "Framework Spring Boot version 3 (Java 21)",
+  "active": true
+}
+```
+
+> Le `code` et le `categoryId` ne sont **pas modifiables** via cet endpoint.
+
+**Response 200 :** `SkillResponse` mis à jour
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `SKILL_NOT_FOUND` | Compétence introuvable |
+
+---
+
+### 6.4 Compétences requises par poste — `/api/v1/filiales/{filialeId}/positions/{positionId}/required-skills`
+
+#### GET `/api/v1/filiales/{filialeId}/positions/{positionId}/required-skills`
+
+Obtenir la liste des compétences requises pour un poste avec leur niveau minimum attendu.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`, `RESPONSABLE_FILIALE`, `MANAGER`
+
+**Response 200 :**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "positionId": "uuid",
+      "skillId": "uuid",
+      "requiredLevel": 3
+    },
+    {
+      "positionId": "uuid",
+      "skillId": "uuid",
+      "requiredLevel": 4
+    }
+  ]
+}
+```
+
+---
+
+#### PUT `/api/v1/filiales/{filialeId}/positions/{positionId}/required-skills`
+
+Définir les compétences requises d'un poste. **Remplace entièrement** la liste existante.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+**Request body :**
+```json
+{
+  "skills": [
+    { "skillId": "uuid-java",       "requiredLevel": 3 },
+    { "skillId": "uuid-spring",     "requiredLevel": 4 },
+    { "skillId": "uuid-management", "requiredLevel": 2 }
+  ]
+}
+```
+
+**Validations :**
+- `requiredLevel` : entier entre 1 et 5 (1=Débutant, 5=Expert)
+- `skillId` : doit exister dans le référentiel
+
+**Response 200 :**
+```json
+{ "success": true, "message": "Compétences requises définies" }
+```
+
+> **Comportement :** Si `skills` est une liste vide `[]`, supprime toutes les compétences requises du poste.
+
+---
+
+### 6.5 Compétences employé — `/api/v1/filiales/{filialeId}/employees/{employeeId}/skills`
+
+#### GET `/api/v1/filiales/{filialeId}/employees/{employeeId}/skills`
+
+Lister les compétences acquises d'un employé.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`, `RESPONSABLE_FILIALE`, `MANAGER`
+
+**Response 200 :**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid",
+      "employeeId": "uuid",
+      "skillId": "uuid",
+      "currentLevel": 3,
+      "levelLabel": "Confirmé",
+      "notes": "Certifié Oracle Java SE 11",
+      "validatedBy": "uuid-manager",
+      "validatedAt": "2026-03-15T10:00:00Z",
+      "createdAt": "2026-01-10T10:00:00Z",
+      "updatedAt": "2026-03-15T10:00:00Z"
+    }
+  ]
+}
+```
+
+**Correspondance `levelLabel` :**
+| `currentLevel` | `levelLabel` |
+|---|---|
+| 1 | Débutant |
+| 2 | Intermédiaire |
+| 3 | Confirmé |
+| 4 | Avancé |
+| 5 | Expert |
+
+---
+
+#### POST `/api/v1/filiales/{filialeId}/employees/{employeeId}/skills`
+
+Ajouter une compétence à un employé.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+**Request body :**
+```json
+{
+  "skillId": "uuid-java",
+  "currentLevel": 3,
+  "notes": "Certifié Oracle Java SE 11"
+}
+```
+
+**Validations :**
+- `skillId` : obligatoire, doit exister dans le référentiel
+- `currentLevel` : entier entre 1 et 5, obligatoire
+- `notes` : optionnel
+
+**Response 201 :** `EmployeeSkillResponse`
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `EMPLOYEE_NOT_FOUND` | Employé introuvable ou hors filiale |
+| 404 | `SKILL_NOT_FOUND` | Compétence introuvable |
+| 409 | `DUPLICATE_SKILL` | L'employé possède déjà cette compétence |
+
+---
+
+#### PUT `/api/v1/filiales/{filialeId}/employees/{employeeId}/skills/{skillEntryId}`
+
+Modifier le niveau ou les notes d'une compétence d'un employé.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+> `{skillEntryId}` est l'ID de l'entrée employé-compétence (champ `id` dans la liste), **pas** l'ID de la compétence.
+
+**Request body :**
+```json
+{
+  "currentLevel": 4,
+  "notes": "Montée en compétence — projet migration Spring 3.x"
+}
+```
+
+**Validations :**
+- `currentLevel` : entier entre 1 et 5, obligatoire
+
+**Response 200 :** `EmployeeSkillResponse` mis à jour
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `EMPLOYEE_SKILL_NOT_FOUND` | Entrée compétence introuvable |
+
+---
+
+#### DELETE `/api/v1/filiales/{filialeId}/employees/{employeeId}/skills/{skillEntryId}`
+
+Retirer une compétence d'un employé.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`
+
+**Response 200 :**
+```json
+{ "success": true, "message": "Compétence retirée" }
+```
+
+**Erreurs possibles :**
+| Code HTTP | Code erreur | Cause |
+|---|---|---|
+| 404 | `EMPLOYEE_SKILL_NOT_FOUND` | Entrée compétence introuvable |
+
+---
+
+#### GET `/api/v1/filiales/{filialeId}/employees/{employeeId}/skills/gap-analysis`
+
+Analyse d'écart : compétences requises par un poste vs compétences acquises par l'employé.
+
+**Accès :** `SUPER_ADMIN`, `ADMIN_RH`, `RESPONSABLE_FILIALE`, `MANAGER`
+
+**Query params :**
+| Paramètre | Obligatoire | Description |
+|---|---|---|
+| `positionId` | Oui | UUID du poste de référence |
+
+**Response 200 :**
+```json
+{
+  "success": true,
+  "data": {
+    "employeeId": "uuid",
+    "positionId": "uuid",
+    "coveragePercent": 66.7,
+    "totalRequired": 3,
+    "met": 2,
+    "items": [
+      {
+        "skillId": "uuid-java",
+        "skillCode": "JAVA",
+        "skillLabel": "Java",
+        "requiredLevel": 3,
+        "currentLevel": 3,
+        "gap": 0,
+        "acquired": true,
+        "status": "OK"
+      },
+      {
+        "skillId": "uuid-spring",
+        "skillCode": "SPRING",
+        "skillLabel": "Spring Boot",
+        "requiredLevel": 4,
+        "currentLevel": 2,
+        "gap": 2,
+        "acquired": true,
+        "status": "INSUFFISANT"
+      },
+      {
+        "skillId": "uuid-docker",
+        "skillCode": "DOCKER",
+        "skillLabel": "Docker",
+        "requiredLevel": 3,
+        "currentLevel": 0,
+        "gap": 3,
+        "acquired": false,
+        "status": "MANQUANT"
+      }
+    ]
+  }
+}
+```
+
+**Sémantique des champs :**
+| Champ | Description |
+|---|---|
+| `coveragePercent` | % de compétences requises dont le `currentLevel >= requiredLevel` |
+| `totalRequired` | Nombre de compétences requises par le poste |
+| `met` | Nombre de compétences dont le niveau est atteint |
+| `gap` | `requiredLevel - currentLevel` (0 si acquis au niveau requis) |
+| `status` | `OK` = niveau atteint ; `INSUFFISANT` = compétence présente mais niveau insuffisant ; `MANQUANT` = compétence absente |
+
+---
+
+## 7. Codes d'erreur
 
 | Code | HTTP | Description |
 |---|---|---|
@@ -1645,13 +2274,20 @@ Désactiver un compte bancaire (sans le supprimer — conservation de l'historiq
 | `EMPLOYEE_NOT_FOUND` | 404 | Employé introuvable |
 | `EMERGENCY_CONTACT_NOT_FOUND` | 404 | Contact d'urgence introuvable |
 | `BANK_ACCOUNT_NOT_FOUND` | 404 | Compte bancaire introuvable |
+| `DOCUMENT_NOT_FOUND` | 404 | Document introuvable |
+| `DOCUMENT_CATEGORY_NOT_FOUND` | 404 | Catégorie de document introuvable |
+| `SKILL_NOT_FOUND` | 404 | Compétence introuvable |
+| `SKILL_CATEGORY_NOT_FOUND` | 404 | Catégorie de compétence introuvable |
+| `EMPLOYEE_SKILL_NOT_FOUND` | 404 | Compétence employé introuvable |
 | `USER_ALREADY_EXISTS` | 409 | Email déjà enregistré |
+| `DUPLICATE_SKILL` | 409 | Code déjà utilisé (catégorie/compétence) ou compétence déjà assignée à cet employé |
+| `DOCUMENT_UPLOAD_FAILED` | 400 | Fichier > 10 Mo ou type MIME non autorisé |
 | `RATE_LIMIT_EXCEEDED` | 429 | Trop de requêtes |
 | `INTERNAL_ERROR` | 500 | Erreur serveur interne |
 
 ---
 
-## 7. RBAC — Rôles & Permissions
+## 8. RBAC — Rôles & Permissions
 
 ### Hiérarchie des rôles
 
@@ -1676,6 +2312,37 @@ Désactiver un compte bancaire (sans le supprimer — conservation de l'historiq
 | GET /filiales | ❌ | ❌ | ❌ | ✅ |
 | GET /audit/logs | ❌ | ❌ | ❌ | ✅ |
 
+### Matrice accès Phase 3 — Documents
+
+| Endpoint | `MANAGER` | `RESPONSABLE_FILIALE` | `ADMIN_RH` | `SUPER_ADMIN` |
+|---|---|---|---|---|
+| GET /documents/categories | ✅ | ✅ | ✅ | ✅ |
+| POST …/documents (upload) | ❌ | ❌ | ✅ | ✅ |
+| GET …/documents (liste) | ✅ | ✅ | ✅ | ✅ |
+| GET …/documents/{id} (détail) | ✅ | ✅ | ✅ | ✅ |
+| GET …/documents/{id}/download | ❌ | ✅ | ✅ | ✅ |
+| DELETE …/documents/{id} (archive) | ❌ | ❌ | ✅ | ✅ |
+
+> Les catégories avec `requiresSensitiveRole: true` (CNPS, SANCTION, MEDICAL) : seuls `ADMIN_RH` et `SUPER_ADMIN` peuvent uploader et télécharger ces documents.
+
+### Matrice accès Phase 3 — Compétences
+
+| Endpoint | `EMPLOYE` | `MANAGER` | `RESPONSABLE_FILIALE` | `ADMIN_RH` | `SUPER_ADMIN` |
+|---|---|---|---|---|---|
+| GET /skills/categories | ✅ | ✅ | ✅ | ✅ | ✅ |
+| POST /skills/categories | ❌ | ❌ | ❌ | ✅ | ✅ |
+| GET /skills | ✅ | ✅ | ✅ | ✅ | ✅ |
+| GET /skills/{id} | ✅ | ✅ | ✅ | ✅ | ✅ |
+| POST /skills | ❌ | ❌ | ❌ | ✅ | ✅ |
+| PUT /skills/{id} | ❌ | ❌ | ❌ | ✅ | ✅ |
+| GET …/positions/{id}/required-skills | ❌ | ✅ | ✅ | ✅ | ✅ |
+| PUT …/positions/{id}/required-skills | ❌ | ❌ | ❌ | ✅ | ✅ |
+| GET …/employees/{id}/skills | ❌ | ✅ | ✅ | ✅ | ✅ |
+| POST …/employees/{id}/skills | ❌ | ❌ | ❌ | ✅ | ✅ |
+| PUT …/employees/{id}/skills/{entry} | ❌ | ❌ | ❌ | ✅ | ✅ |
+| DELETE …/employees/{id}/skills/{entry} | ❌ | ❌ | ❌ | ✅ | ✅ |
+| GET …/employees/{id}/skills/gap-analysis | ❌ | ✅ | ✅ | ✅ | ✅ |
+
 ### Isolation multi-filiale
 
 - `SUPER_ADMIN` voit toutes les filiales
@@ -1684,7 +2351,7 @@ Désactiver un compte bancaire (sans le supprimer — conservation de l'historiq
 
 ---
 
-## 8. Pagination
+## 9. Pagination
 
 ### Paramètres de requête
 
@@ -1702,7 +2369,7 @@ GET /api/v1/admin/users?page=0&size=20&sort=lastName,asc&search=dupont
 
 ---
 
-## 9. Headers obligatoires
+## 10. Headers obligatoires
 
 ### Requêtes authentifiées
 

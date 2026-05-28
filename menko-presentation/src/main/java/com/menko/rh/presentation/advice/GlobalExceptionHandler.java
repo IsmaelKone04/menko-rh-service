@@ -75,6 +75,26 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
     }
 
+    @ExceptionHandler({EmployeeNotFoundException.class, DepartmentNotFoundException.class,
+                       PositionNotFoundException.class, EmergencyContactNotFoundException.class,
+                       BankAccountNotFoundException.class, DocumentNotFoundException.class,
+                       DocumentCategoryNotFoundException.class, SkillNotFoundException.class,
+                       SkillCategoryNotFoundException.class, EmployeeSkillNotFoundException.class})
+    public ResponseEntity<ApiResponse<Void>> handleNotFound(DomainException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
+    }
+
+    @ExceptionHandler({DocumentUploadException.class, DuplicateEmployeeNumberException.class,
+                       InvalidContractException.class})
+    public ResponseEntity<ApiResponse<Void>> handleBadRequest(DomainException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
+    }
+
+    @ExceptionHandler(DuplicateSkillException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDuplicateSkill(DuplicateSkillException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.error(buildError("PERMISSION_DENIED", "Accès refusé", request)));

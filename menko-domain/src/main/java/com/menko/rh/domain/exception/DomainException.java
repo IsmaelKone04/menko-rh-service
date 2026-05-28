@@ -19,7 +19,14 @@ public abstract sealed class DomainException extends RuntimeException
                 DuplicateEmployeeNumberException,
                 InvalidContractException,
                 EmergencyContactNotFoundException,
-                BankAccountNotFoundException {
+                BankAccountNotFoundException,
+                DocumentNotFoundException,
+                DocumentCategoryNotFoundException,
+                DocumentUploadException,
+                SkillNotFoundException,
+                SkillCategoryNotFoundException,
+                EmployeeSkillNotFoundException,
+                DuplicateSkillException {
 
     private final String errorCode;
 
