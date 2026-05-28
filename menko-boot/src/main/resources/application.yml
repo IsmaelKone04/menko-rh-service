@@ -66,6 +66,9 @@ app:
     max-failed-attempts: ${APP_MAX_FAILED_ATTEMPTS:5}
     lock-duration-minutes: ${APP_LOCK_DURATION_MINUTES:30}
     password-reset-expiry-minutes: ${APP_RESET_EXPIRY_MINUTES:60}
+  # AES-256-GCM key (32-byte Base64). MUST be overridden via APP_ENCRYPTION_KEY in production.
+  encryption:
+    key: ${APP_ENCRYPTION_KEY:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
 
 # Actuator
 management:

@@ -15,6 +15,8 @@ app:
     lock-duration-minutes: 30
     password-reset-expiry-minutes: 60
   frontend-url: http://localhost:3000
+  encryption:
+    key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 
 logging:
   level:

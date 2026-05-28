@@ -1,6 +1,6 @@
 # Matrice RBAC — Menko RH
 
-> Phase 1 — Version 0.1.0
+> Phase 2 — Version 0.2.0
 
 ---
 
@@ -59,6 +59,75 @@
 | `USER_MANAGEMENT` | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | `FILIALE_MANAGEMENT` | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | `SYSTEM_CONFIG` | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+---
+
+## Matrice accès endpoints Phase 2
+
+### Départements `/api/v1/filiales/{filialeId}/departments`
+
+| Endpoint | EMPLOYE | MANAGER | DIRECTION | RESPONSABLE | ADMIN_RH | AUDITEUR | SUPER_ADMIN |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| POST / (créer) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id} (modifier) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| GET /{id} (détail) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| GET / (liste) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| GET /{id}/children | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| PUT /{id}/manager | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id}/activate | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id}/deactivate | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+
+### Postes `/api/v1/filiales/{filialeId}/positions`
+
+| Endpoint | EMPLOYE | MANAGER | DIRECTION | RESPONSABLE | ADMIN_RH | AUDITEUR | SUPER_ADMIN |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| POST / (créer) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id} (modifier) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| GET /{id} (détail) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| GET / (liste) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| PUT /{id}/activate | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id}/deactivate | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+
+### Employés `/api/v1/filiales/{filialeId}/employees`
+
+| Endpoint | EMPLOYE | MANAGER | DIRECTION | RESPONSABLE | ADMIN_RH | AUDITEUR | SUPER_ADMIN |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| POST / (créer) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id} (modifier) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| GET /{id} (détail) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| GET / (liste paginée) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| DELETE /{id} | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| POST /{id}/promote | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ✅ |
+| POST /{id}/transfer | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| POST /{id}/change-contract | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| POST /{id}/suspend | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ✅ |
+| POST /{id}/on-leave | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| POST /{id}/return-from-leave | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| POST /{id}/end-probation | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| POST /{id}/terminate | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ✅ |
+| GET /{id}/career-history | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+### Contacts d'urgence `.../employees/{employeeId}/emergency-contacts`
+
+| Endpoint | EMPLOYE | MANAGER | DIRECTION | RESPONSABLE | ADMIN_RH | AUDITEUR | SUPER_ADMIN |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| POST / (ajouter) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id} (modifier) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| GET / (liste) | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ |
+| PUT /{id}/primary | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| DELETE /{id} | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+
+### Comptes bancaires `.../employees/{employeeId}/bank-accounts`
+
+| Endpoint | EMPLOYE | MANAGER | DIRECTION | RESPONSABLE | ADMIN_RH | AUDITEUR | SUPER_ADMIN |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| POST / (ajouter) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id} (modifier) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| GET / (liste) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id}/primary | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+| PUT /{id}/deactivate | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
+
+> **Note :** Les comptes bancaires sont les données les plus sensibles — seuls `ADMIN_RH` et `SUPER_ADMIN` y ont accès.
 
 ---
 

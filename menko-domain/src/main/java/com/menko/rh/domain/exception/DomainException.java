@@ -12,7 +12,14 @@ public abstract sealed class DomainException extends RuntimeException
                 UserAlreadyExistsException,
                 InvalidPasswordResetTokenException,
                 MfaException,
-                PermissionDeniedException {
+                PermissionDeniedException,
+                EmployeeNotFoundException,
+                DepartmentNotFoundException,
+                PositionNotFoundException,
+                DuplicateEmployeeNumberException,
+                InvalidContractException,
+                EmergencyContactNotFoundException,
+                BankAccountNotFoundException {
 
     private final String errorCode;
 
