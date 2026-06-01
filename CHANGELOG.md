@@ -16,24 +16,28 @@ Convention commits : [Conventional Commits](https://www.conventionalcommits.org/
 
 ## [0.10.0] — 2026-06-01
 
-### Phase 10 — DevOps & CI/CD
+### Phase 10 — DevOps, CI/CD & Documentation finale
 
 #### Ajouté
-- `Dockerfile` multi-stage optimisé (`maven:3.9-eclipse-temurin-21-alpine` → `eclipse-temurin:21-jre-alpine`)
-- `docker-compose.yml` mis à jour : volume `menko_storage`, variables d'env complètes, profil `prod` par défaut
+- `Dockerfile` multi-stage optimisé (`maven:3.9-eclipse-temurin-21-alpine` → `eclipse-temurin:21-jre-alpine`) · user non-root · healthcheck actuator
+- `docker-compose.yml` : profils Compose dev/prod séparés (mailhog + adminer sous `--profile dev`), SMTP configurable, variables requises avec message d'erreur explicite
 - `docker-compose.override.yml` : auto-merge dev local (debug JVM port 5005, MailHog mémoire)
-- `.env.example` enrichi : instructions génération `JWT_SECRET` et `APP_ENCRYPTION_KEY`
+- `.dockerignore` : exclut `target/`, `.git/`, `.env`, logs, docs du build context
+- `.env.example` : instructions génération `JWT_SECRET` et `APP_ENCRYPTION_KEY`, credentials nettoyés
 - `.github/workflows/ci.yml` : CI GitHub Actions (compile + tests + JaCoCo + ArchUnit)
-- `.github/workflows/release.yml` : Release automatique (JAR + Docker ghcr.io + GitHub Release)
-- `README.md` professionnel complet
+- `.github/workflows/release.yml` : Release Docker Hub multi-platform (linux/amd64 + linux/arm64) + GitHub Release avec JAR attaché
+- `README.md` : badges CI/CD, liens corrects, vue d'ensemble complète
 - `CHANGELOG.md` (ce fichier)
 - `docs/architecture/architecture-overview.md`
 - `docs/security/security-report.md`
 - `docs/deploy/deployment-guide.md`
+- `docs/deploy/docker-hub.md` : guide configuration secrets GitHub + publication Docker Hub
 - `docs/api/api-guide.md`
+- `docs/frontend/FRONTEND_TECHNICAL_GUIDE.md` : guide intégration TypeScript 200+ endpoints
 
 #### Corrigé
-- `pom.xml` : `testcontainers.version` corrigé `2.0.5` → `1.20.4` (version qui n'existait pas sur Maven Central)
+- `pom.xml` : `testcontainers.version` corrigé `2.0.5` → `1.20.4`
+- Sécurité : passwords hardcodés supprimés de `.env.example` et `docker-compose.yml`
 
 ---
 

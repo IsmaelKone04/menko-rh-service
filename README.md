@@ -1,5 +1,11 @@
 # Menko RH — Plateforme RH Enterprise
 
+[![CI](https://github.com/IsmaelKone04/menko-rh-service/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/IsmaelKone04/menko-rh-service/actions/workflows/ci.yml)
+[![Release](https://github.com/IsmaelKone04/menko-rh-service/actions/workflows/release.yml/badge.svg)](https://github.com/IsmaelKone04/menko-rh-service/actions/workflows/release.yml)
+[![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)](https://adoptium.net/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.1-brightgreen?logo=springboot)](https://spring.io/projects/spring-boot)
+[![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
+
 Backend API-first pour la gestion des ressources humaines du **Groupe Menko Holding** et ses 5 filiales.
 
 ## Vue d'ensemble
@@ -52,8 +58,8 @@ menko-rh/
 
 ```bash
 # 1. Cloner le projet
-git clone https://github.com/<org>/menko-rh.git
-cd menko-rh
+git clone https://github.com/IsmaelKone04/menko-rh-service.git
+cd menko-rh-service
 
 # 2. Configurer les variables d'environnement
 cp .env.example .env
@@ -202,7 +208,7 @@ Voir [.env.example](.env.example) pour la liste complète.
 | Événement | Workflow | Action |
 |---|---|---|
 | Push/PR sur `dev`/`main` | [ci.yml](.github/workflows/ci.yml) | Compile · Tests · JaCoCo · ArchUnit |
-| Tag `v*` | [release.yml](.github/workflows/release.yml) | Build JAR · Docker push ghcr.io · GitHub Release |
+| Tag `v*` | [release.yml](.github/workflows/release.yml) | Build JAR · Docker Hub push (amd64+arm64) · GitHub Release |
 
 ---
 

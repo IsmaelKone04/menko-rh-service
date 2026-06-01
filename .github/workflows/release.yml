@@ -7,16 +7,11 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 jobs:
   release:
-    name: Build & Publish Release
+    name: Build · Docker Hub · GitHub Release
     runs-on: ubuntu-latest
-
-    env:
-      REGISTRY: ghcr.io
-      IMAGE_NAME: ${{ github.repository_owner }}/menko-rh
 
     steps:
       - name: Checkout
@@ -35,40 +30,42 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build JAR (skip tests — already validated by CI)
+      - name: Build JAR (tests already validated by CI)
         run: mvn clean package -DskipTests -B -q -pl menko-boot -am
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Login to GitHub Container Registry
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/menko-rh
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+          labels: |
+            org.opencontainers.image.title=Menko RH API
+            org.opencontainers.image.description=Plateforme RH multi-filiales Groupe Menko
+            org.opencontainers.image.vendor=Menko Digitech
 
-      - name: Build & push Docker image
+      - name: Build & push Docker image (multi-platform)
         uses: docker/build-push-action@v5
         with:
           context: .
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          build-args: |
-            BUILDKIT_INLINE_CACHE=1
 
       - name: Generate release notes
         id: notes
@@ -77,42 +74,35 @@ jobs:
           if [ -n "$PREV_TAG" ]; then
             NOTES=$(git log --pretty=format:"- %s (%h)" "${PREV_TAG}..HEAD" | grep -v "^- Merge")
           else
-            NOTES=$(git log --pretty=format:"- %s (%h)" | grep -v "^- Merge" | head -30)
+            NOTES=$(git log --pretty=format:"- %s (%h)" | grep -v "^- Merge" | head -40)
           fi
           echo "notes<<EOF" >> "$GITHUB_OUTPUT"
           echo "$NOTES" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          release_name: "Menko RH ${{ github.ref_name }}"
+          name: "Menko RH ${{ github.ref_name }}"
           body: |
             ## Menko RH ${{ github.ref_name }}
 
-            ### Docker
+            ### Docker Hub
             ```bash
-            docker pull ghcr.io/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/menko-rh:${{ steps.version.outputs.version }}
             ```
 
             ### Démarrage rapide
             ```bash
+            curl -O https://raw.githubusercontent.com/${{ github.repository }}/main/docker-compose.yml
+            curl -O https://raw.githubusercontent.com/${{ github.repository }}/main/.env.example
             cp .env.example .env
-            # Remplir JWT_SECRET et APP_ENCRYPTION_KEY dans .env
-            docker compose -f docker-compose.yml up
+            # Remplir JWT_SECRET, APP_ENCRYPTION_KEY, APP_ADMIN_PASSWORD dans .env
+            docker compose up -d
             ```
 
             ### Commits inclus
             ${{ steps.notes.outputs.notes }}
-          draft: false
+          files: menko-boot/target/menko-boot-*.jar
           prerelease: ${{ contains(github.ref_name, '-') }}
-
-      - name: Upload JAR artifact to release
-        uses: actions/upload-artifact@v4
-        with:
-          name: menko-rh-${{ steps.version.outputs.version }}.jar
-          path: menko-boot/target/menko-boot-*.jar
-          retention-days: 90
+          token: ${{ secrets.GITHUB_TOKEN }}

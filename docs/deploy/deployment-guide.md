@@ -20,16 +20,19 @@
 ### 1.1 Récupérer le projet
 
 ```bash
-git clone https://github.com/<org>/menko-rh.git
-cd menko-rh
+git clone https://github.com/IsmaelKone04/menko-rh-service.git
+cd menko-rh-service
 ```
 
-Ou via l'image Docker précompilée (à partir de la v0.1.0) :
+Ou via l'image Docker Hub précompilée (sans cloner le code) :
 
 ```bash
 # Télécharger uniquement les fichiers de configuration
-curl -O https://raw.githubusercontent.com/<org>/menko-rh/main/docker-compose.yml
-curl -O https://raw.githubusercontent.com/<org>/menko-rh/main/.env.example
+curl -O https://raw.githubusercontent.com/IsmaelKone04/menko-rh-service/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/IsmaelKone04/menko-rh-service/main/.env.example
+
+# Docker Hub pull automatique au premier docker compose up
+# L'image : ismaelkone/menko-rh:latest (configurable via DOCKERHUB_USERNAME dans release.yml)
 ```
 
 ### 1.2 Configurer les secrets
