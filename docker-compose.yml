@@ -1,5 +1,7 @@
 services:
 
+  # ─── Infrastructure : toujours démarrée ─────────────────────────────────────
+
   postgres:
     image: postgres:15-alpine
     container_name: menko-postgres
@@ -37,29 +39,7 @@ services:
     networks:
       - menko-net
 
-  mailhog:
-    image: mailhog/mailhog:latest
-    container_name: menko-mailhog
-    restart: unless-stopped
-    ports:
-      - "${MAILHOG_SMTP_PORT:-1025}:1025"
-      - "${MAILHOG_UI_PORT:-8025}:8025"
-    networks:
-      - menko-net
-
-  adminer:
-    image: adminer:4-standalone
-    container_name: menko-adminer
-    restart: unless-stopped
-    ports:
-      - "${ADMINER_PORT:-8888}:8080"
-    environment:
-      ADMINER_DEFAULT_SERVER: postgres
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - menko-net
+  # ─── Application ────────────────────────────────────────────────────────────
 
   app:
     build:
@@ -79,25 +59,27 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_secret}
-      # Mail
-      SPRING_MAIL_HOST: mailhog
-      SPRING_MAIL_PORT: 1025
-      # JWT — OBLIGATOIRE en production
-      JWT_SECRET: ${JWT_SECRET}
+      # Mail — remplacer par SMTP réel en production
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-mailhog}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-1025}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      # JWT — OBLIGATOIRE : définir JWT_SECRET dans .env
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required — generate with: openssl rand -base64 64}
       JWT_ACCESS_EXPIRY_MS: ${JWT_ACCESS_EXPIRY_MS:-900000}
       JWT_REFRESH_EXPIRY_DAYS: ${JWT_REFRESH_EXPIRY_DAYS:-7}
-      # Chiffrement données sensibles — OBLIGATOIRE en production
-      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY}
+      # Chiffrement AES-256 — OBLIGATOIRE : définir APP_ENCRYPTION_KEY dans .env
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required — generate with: openssl rand -base64 32}
       # Stockage documents
       APP_STORAGE_BASE_DIR: /app/storage
-      # URLs
+      # URLs & CORS
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       APP_FRONTEND_URL: ${APP_FRONTEND_URL:-http://localhost:3000}
       APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:3000}
       APP_TRUST_PROXY: ${APP_TRUST_PROXY:-false}
-      # Compte admin initial
+      # Compte admin initial (créé par Flyway au premier démarrage)
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@menko-rh.com}
-      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-Admin@Menko2025!}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?APP_ADMIN_PASSWORD is required — set it in .env}
     volumes:
       - menko_storage:/app/storage
     depends_on:
@@ -111,6 +93,36 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+    networks:
+      - menko-net
+
+  # ─── Outils de développement (profil "dev") ─────────────────────────────────
+  # Démarrer avec : docker compose --profile dev up
+  # En production : docker compose up  (sans --profile dev)
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: menko-mailhog
+    restart: unless-stopped
+    profiles: ["dev"]
+    ports:
+      - "${MAILHOG_SMTP_PORT:-1025}:1025"
+      - "${MAILHOG_UI_PORT:-8025}:8025"
+    networks:
+      - menko-net
+
+  adminer:
+    image: adminer:4-standalone
+    container_name: menko-adminer
+    restart: unless-stopped
+    profiles: ["dev"]
+    ports:
+      - "${ADMINER_PORT:-8888}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - menko-net
 

@@ -1,0 +1,39 @@
+# Git
+.git
+.gitignore
+
+# Maven build output (will be rebuilt inside Docker)
+**/target/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.code-workspace
+
+# Secrets — never in build context
+.env
+*.env
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests & Coverage
+**/surefire-reports/
+**/failsafe-reports/
+**/*.exec
+
+# Documentation (not needed in image)
+docs/
+*.md
+!README.md
+
+# Local storage (mounted as volume at runtime)
+storage/
