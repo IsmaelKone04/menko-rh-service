@@ -6,7 +6,6 @@ import com.menko.rh.domain.exception.UserNotFoundException;
 import com.menko.rh.domain.model.*;
 import com.menko.rh.domain.port.in.UserManagementUseCase;
 import com.menko.rh.domain.port.out.*;
-import com.menko.rh.domain.valueobject.TokenFamily;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,7 +27,6 @@ public class UserManagementUseCaseImpl implements UserManagementUseCase {
     private final FilialeRepositoryPort filialeRepository;
     private final PasswordEncoderPort passwordEncoder;
     private final NotificationPort notificationPort;
-    private final AuditLogRepositoryPort auditLogRepository;
 
     private final SecureRandom secureRandom = new SecureRandom();
 

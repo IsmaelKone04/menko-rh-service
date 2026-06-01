@@ -1,7 +1,5 @@
 package com.menko.rh.infrastructure.persistence.adapter;
 
-import com.menko.rh.domain.model.Permission;
-import com.menko.rh.domain.model.Role;
 import com.menko.rh.domain.model.User;
 import com.menko.rh.domain.port.out.UserRepositoryPort;
 import com.menko.rh.infrastructure.persistence.entity.UserJpaEntity;

@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -75,6 +76,12 @@ public class EmployeeRepositoryAdapter implements EmployeeRepositoryPort {
     @Override
     public PagedResult<Employee> search(UUID filialeId, String query, int page, int size, String sort) {
         return toPagedResult(jpaRepository.search(filialeId, query, toPageable(page, size, sort)), page, size);
+    }
+
+    @Override
+    public List<Employee> findAllByFilialeId(UUID filialeId) {
+        return jpaRepository.findByFilialeId(filialeId, Sort.by(Sort.Direction.ASC, "lastName", "firstName"))
+                .stream().map(this::toDomain).toList();
     }
 
     @Override

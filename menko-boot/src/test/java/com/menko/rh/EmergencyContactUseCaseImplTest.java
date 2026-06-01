@@ -40,7 +40,6 @@ class EmergencyContactUseCaseImplTest {
     private final UUID filialeId = UUID.randomUUID();
     private final UUID employeeId = UUID.randomUUID();
     private final UUID contactId = UUID.randomUUID();
-    private final UUID userId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {

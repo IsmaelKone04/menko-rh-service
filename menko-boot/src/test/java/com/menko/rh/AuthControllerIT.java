@@ -28,6 +28,7 @@ class AuthControllerIT {
 
     @Container
     @ServiceConnection
+    @SuppressWarnings("resource")
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine")
             .withDatabaseName("menko_rh_test")
             .withUsername("menko")

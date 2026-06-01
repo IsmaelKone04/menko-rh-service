@@ -1,6 +1,5 @@
 package com.menko.rh.domain.port.in;
 
-import com.menko.rh.domain.model.RefreshToken;
 import com.menko.rh.domain.model.User;
 
 public interface AuthUseCase {

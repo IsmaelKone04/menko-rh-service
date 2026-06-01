@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -79,7 +78,24 @@ public class GlobalExceptionHandler {
                        PositionNotFoundException.class, EmergencyContactNotFoundException.class,
                        BankAccountNotFoundException.class, DocumentNotFoundException.class,
                        DocumentCategoryNotFoundException.class, SkillNotFoundException.class,
-                       SkillCategoryNotFoundException.class, EmployeeSkillNotFoundException.class})
+                       SkillCategoryNotFoundException.class, EmployeeSkillNotFoundException.class,
+                       LeaveTypeNotFoundException.class, HolidayNotFoundException.class,
+                       LeaveRequestNotFoundException.class, LeaveBalanceNotFoundException.class,
+                       TimesheetNotFoundException.class, OvertimeRequestNotFoundException.class,
+                       EvaluationTemplateNotFoundException.class, EvaluationNotFoundException.class,
+                       ObjectiveNotFoundException.class, TrainingCatalogNotFoundException.class,
+                       TrainingSessionNotFoundException.class, TrainingEnrollmentNotFoundException.class,
+                       TrainingPlanNotFoundException.class, CertificationNotFoundException.class,
+                       DisciplinaryTypeNotFoundException.class, DisciplinaryRecordNotFoundException.class,
+                       DisciplinaryAttachmentNotFoundException.class,
+                       JobPostingNotFoundException.class, CandidateNotFoundException.class,
+                       InterviewNotFoundException.class, InterviewFeedbackNotFoundException.class,
+                       InternshipNotFoundException.class, InternshipEvaluationNotFoundException.class,
+                       NotificationNotFoundException.class, NotificationTemplateNotFoundException.class,
+                       WebhookConfigNotFoundException.class, MedicalVisitNotFoundException.class,
+                       WorkAccidentNotFoundException.class, SafetySheetNotFoundException.class,
+                       ShiftTypeNotFoundException.class, WeeklyScheduleNotFoundException.class,
+                       PayrollElementNotFoundException.class})
     public ResponseEntity<ApiResponse<Void>> handleNotFound(DomainException ex, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
     }
@@ -90,9 +106,26 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
     }
 
-    @ExceptionHandler(DuplicateSkillException.class)
-    public ResponseEntity<ApiResponse<Void>> handleDuplicateSkill(DuplicateSkillException ex, HttpServletRequest request) {
+    @ExceptionHandler({DuplicateSkillException.class, EnrollmentAlreadyExistsException.class,
+                       DuplicateTrainingPlanException.class, EvaluationAlreadyCompletedException.class,
+                       CandidateAlreadyHiredException.class, DuplicateInterviewFeedbackException.class,
+                       DuplicateNotificationTemplateException.class, DuplicateShiftAssignmentException.class})
+    public ResponseEntity<ApiResponse<Void>> handleConflict(DomainException ex, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
+    }
+
+    @ExceptionHandler({InsufficientLeaveBalanceException.class, LeaveRequestOverlapException.class,
+                       InvalidEvaluationStatusException.class, InvalidDisciplinaryStatusException.class,
+                       TrainingSessionFullException.class, InvalidCandidateStatusException.class,
+                       InvalidInternshipStatusException.class, InvalidScheduleStatusException.class})
+    public ResponseEntity<ApiResponse<Void>> handleBusinessConstraint(DomainException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
+    }
+
+    @ExceptionHandler(ReportGenerationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleReportGeneration(ReportGenerationException ex, HttpServletRequest request) {
+        log.error("Erreur génération rapport : path={} error={}", request.getRequestURI(), ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiResponse.error(buildError(ex.getErrorCode(), ex.getMessage(), request)));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

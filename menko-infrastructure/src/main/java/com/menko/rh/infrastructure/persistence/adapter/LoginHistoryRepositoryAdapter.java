@@ -6,7 +6,6 @@ import com.menko.rh.infrastructure.persistence.entity.LoginHistoryJpaEntity;
 import com.menko.rh.infrastructure.persistence.repository.LoginHistoryJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

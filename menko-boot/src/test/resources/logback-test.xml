@@ -7,7 +7,9 @@
     </appender>
 
     <logger name="org.testcontainers" level="DEBUG"/>
-    <logger name="com.github.dockerjava" level="WARN"/>
+    <logger name="com.github.dockerjava" level="DEBUG"/>
+    <logger name="com.github.dockerjava.zerodep" level="DEBUG"/>
+    <logger name="org.apache.hc" level="DEBUG"/>
     <logger name="tc" level="DEBUG"/>
 
     <root level="WARN">

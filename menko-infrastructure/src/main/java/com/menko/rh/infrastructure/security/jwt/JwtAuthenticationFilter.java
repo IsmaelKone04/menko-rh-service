@@ -19,9 +19,9 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -44,8 +44,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 User user = userRepository.findById(userId).orElse(null);
                 if (user != null && user.isActive() && !user.isLocked()) {
-                    List<String> roles = claims.get("roles", List.class);
-                    List<String> permissions = claims.get("permissions", List.class);
+                    List<String> roles = extractStringList(claims, "roles");
+                    List<String> permissions = extractStringList(claims, "permissions");
 
                     List<SimpleGrantedAuthority> authorities = buildAuthorities(roles, permissions);
 
@@ -70,8 +70,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return null;
     }
 
+    @SuppressWarnings("unchecked")
+    private List<String> extractStringList(Claims claims, String key) {
+        return claims.get(key, List.class);
+    }
+
     private List<SimpleGrantedAuthority> buildAuthorities(List<String> roles, List<String> permissions) {
-        List<SimpleGrantedAuthority> authorities = new java.util.ArrayList<>();
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
         if (roles != null) {
             roles.forEach(r -> authorities.add(new SimpleGrantedAuthority("ROLE_" + r)));
         }

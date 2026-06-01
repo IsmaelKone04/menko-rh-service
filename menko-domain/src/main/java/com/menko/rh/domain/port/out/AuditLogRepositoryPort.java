@@ -16,4 +16,7 @@ public interface AuditLogRepositoryPort {
 
     long count(UUID actorId, String action, String entityType,
                UUID filialeId, LocalDateTime from, LocalDateTime to);
+
+    List<AuditLog> findAllForExport(UUID actorId, String action, String entityType,
+                                    UUID filialeId, LocalDateTime from, LocalDateTime to);
 }

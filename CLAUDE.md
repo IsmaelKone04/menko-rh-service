@@ -528,8 +528,10 @@ Créer les commandes personnalisées suivantes :
 ### PHASE 9 — Audit, Webhooks, Paie-ready, Intégrations
 *(démarrer uniquement après validation phase 8)*
 
-### PHASE 10 — DevOps, CI/CD, Documentation finale
+### PHASE 10 — DevOps, CI/CD, ,Fiche technique pour aider l'equipe frontend, Documentation finale
 *(démarrer uniquement après validation phase 9)*
+
+### PHASE 11 — Test & Correction des bugs
 
 ---
 

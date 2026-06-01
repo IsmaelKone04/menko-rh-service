@@ -5,6 +5,7 @@ import com.menko.rh.domain.model.Employee;
 import com.menko.rh.domain.model.EmploymentStatus;
 import com.menko.rh.domain.valueobject.PagedResult;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,6 +32,8 @@ public interface EmployeeRepositoryPort {
     PagedResult<Employee> findByFilialeIdAndContractType(UUID filialeId, ContractType contractType, int page, int size, String sort);
 
     PagedResult<Employee> search(UUID filialeId, String query, int page, int size, String sort);
+
+    List<Employee> findAllByFilialeId(UUID filialeId);
 
     void delete(UUID id);
 }

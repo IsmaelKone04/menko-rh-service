@@ -40,6 +40,14 @@ public class AuditLogRepositoryAdapter implements AuditLogRepositoryPort {
                 PageRequest.of(0, Integer.MAX_VALUE)).getTotalElements();
     }
 
+    @Override
+    public List<AuditLog> findAllForExport(UUID actorId, String action, String entityType,
+                                           UUID filialeId, LocalDateTime from, LocalDateTime to) {
+        return jpaRepository.search(actorId, action, entityType, filialeId, from, to,
+                org.springframework.data.domain.Pageable.unpaged())
+                .stream().map(this::toDomain).collect(Collectors.toList());
+    }
+
     private AuditLog toDomain(AuditLogJpaEntity e) {
         return AuditLog.builder()
                 .id(e.getId())

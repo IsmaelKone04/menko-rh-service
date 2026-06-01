@@ -1,6 +1,6 @@
 # Guide d'authentification — Menko RH API
 
-> Phase 1 — Version 0.1.0
+> Version 0.10.0 — Tous modules (Phases 1–9)
 
 ---
 

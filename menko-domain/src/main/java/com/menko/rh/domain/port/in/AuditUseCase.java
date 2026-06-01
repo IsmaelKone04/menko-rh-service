@@ -1,6 +1,7 @@
 package com.menko.rh.domain.port.in;
 
 import com.menko.rh.domain.model.AuditLog;
+import com.menko.rh.domain.valueobject.ReportFormat;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,5 +20,9 @@ public interface AuditUseCase {
             LocalDateTime to
     ) {}
 
+    record AuditExportResult(byte[] content, String filename, String contentType) {}
+
     AuditLogPage searchLogs(AuditFilter filter, int page, int size);
+
+    AuditExportResult exportLogs(AuditFilter filter, ReportFormat format);
 }

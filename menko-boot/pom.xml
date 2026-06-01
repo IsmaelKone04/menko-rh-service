@@ -66,6 +66,13 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>postgresql</artifactId>
+            <version>${testcontainers.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${testcontainers.version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -99,8 +106,31 @@
                 </configuration>
             </plugin>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!--
+                        Fix Windows multi-drive classpath (D:\ project + C:\Temp manifest JAR):
+                        - useManifestOnlyJar=false: passe le classpath en ligne de commande,
+                          évite le manifest JAR qui échoue avec 'different root' sur Windows.
+                        - @{argLine}: late-binding pour inclure l'agent JaCoCo (prepare-agent
+                          s'exécute après l'initialisation de surefire, ${argLine} serait vide).
+                        - disableClassPathURLCheck: sécurité si manifest JAR est quand même utilisé.
+                        - DOCKER_API_VERSION en propriété système : docker-java 3.4.x lit
+                          System.getProperty, pas System.getenv.
+                    -->
+                    <useManifestOnlyJar>false</useManifestOnlyJar>
+                    <argLine>@{argLine} -Djdk.net.URLClassPath.disableClassPathURLCheck=true -Djava.io.tmpdir=D:\Temp -DDOCKER_API_VERSION=1.47</argLine>
+                    <environmentVariables>
+                        <DOCKER_HOST>tcp://localhost:2375</DOCKER_HOST>
+                        <DOCKER_API_VERSION>1.47</DOCKER_API_VERSION>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
             </plugin>
         </plugins>
     </build>
