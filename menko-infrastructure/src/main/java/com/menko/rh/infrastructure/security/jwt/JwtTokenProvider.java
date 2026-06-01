@@ -5,7 +5,6 @@ import com.menko.rh.domain.model.UserRole;
 import com.menko.rh.domain.port.out.TokenGeneratorPort;
 import com.menko.rh.domain.port.out.UserRoleRepositoryPort;
 import io.jsonwebtoken.*;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

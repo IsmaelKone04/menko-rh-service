@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git merge feat/phase-2-personnel --no-ff -m ' *)",
+      "Bash(Get-ChildItem -Path \"d:\\\\MENKO-HR\" -Directory)",
+      "Bash(Select-Object -ExpandProperty Name)",
+      "Bash(ls -la d:\\\\\\\\MENKO-HR)",
+      "Bash(find d:\\\\\\\\MENKO-HR\\\\\\\\menko-domain\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\menko\\\\\\\\rh\\\\\\\\domain -type d)",
+      "Bash(Select-Object Name)",
+      "PowerShell(Get-PSDrive C | Select-Object Name, @{N='Used_GB';E={[math]::Round\\($_.Used/1GB,2\\)}}, @{N='Free_GB';E={[math]::Round\\($_.Free/1GB,2\\)}})",
+      "Bash(powershell.exe -Command \"Get-PSDrive C | Select-Object Name, Used, Free | Format-List\")",
+      "Bash(powershell.exe -Command '\\(Get-ChildItem \"$env:USERPROFILE\\\\.m2\" -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum\\).Sum / 1MB')",
+      "Bash(powershell.exe -Command 'echo \"$env:USERPROFILE\\\\.m2\"')",
+      "Bash(powershell.exe -Command \"New-Item -ItemType Directory -Force -Path 'D:\\\\.m2\\\\repository' | Select-Object FullName\")",
+      "Bash(powershell.exe -Command 'Test-Path \"$env:USERPROFILE\\\\.m2\\\\settings.xml\"')",
+      "Bash(powershell.exe -Command \"Get-Content 'C:\\\\Users\\\\konet\\\\.m2\\\\settings.xml'\")",
+      "PowerShell([System.Environment]::GetEnvironmentVariable\\(\"DOCKER_HOST\", \"Machine\"\\); [System.Environment]::GetEnvironmentVariable\\(\"DOCKER_HOST\", \"User\"\\); [System.Environment]::GetEnvironmentVariable\\(\"DOCKER_HOST\", \"Process\"\\))",
+      "PowerShell(Get-PSDrive C, D | Select-Object Name, @{N='Used_GB';E={[math]::Round\\($_.Used/1GB,1\\)}}, @{N='Free_GB';E={[math]::Round\\($_.Free/1GB,1\\)}})",
+      "PowerShell(Get-WmiObject Win32_LogicalDisk | Where-Object {$_.DeviceID -in 'C:','D:'} | Select-Object DeviceID, @{N='Free_GB';E={[math]::Round\\($_.FreeSpace/1GB,2\\)}}, @{N='Size_GB';E={[math]::Round\\($_.Size/1GB,2\\)}})",
+      "PowerShell($drives = Get-WmiObject -Class Win32_LogicalDisk; foreach \\($d in $drives\\) { Write-Output \"$\\($d.DeviceID\\) Free=$\\([math]::Round\\($d.FreeSpace/1GB,2\\)\\)GB Size=$\\([math]::Round\\($d.Size/1GB,2\\)\\)GB\" })",
+      "Bash(mkdir -p /d/Temp && echo \"D:\\\\Temp created\")",
+      "Bash(xargs grep -l \"class \")",
+      "Read(//c/Users/konet/**)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\konet\\.m2",
+      "D:\\Temp"
+    ]
+  }
+}

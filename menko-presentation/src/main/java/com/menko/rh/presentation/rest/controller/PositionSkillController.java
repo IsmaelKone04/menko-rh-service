@@ -1,6 +1,5 @@
 package com.menko.rh.presentation.rest.controller;
 
-import com.menko.rh.domain.model.PositionRequiredSkill;
 import com.menko.rh.domain.model.User;
 import com.menko.rh.domain.port.in.EmployeeSkillUseCase;
 import com.menko.rh.presentation.rest.dto.request.SetPositionSkillsRequest;

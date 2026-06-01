@@ -18,6 +18,7 @@ public class ApiResponse<T> {
     private final T data;
     private final ErrorResponse error;
     private final Instant timestamp;
+    @SuppressWarnings("unused")
     private final String requestId;
 
     public static <T> ApiResponse<T> ok(T data) {

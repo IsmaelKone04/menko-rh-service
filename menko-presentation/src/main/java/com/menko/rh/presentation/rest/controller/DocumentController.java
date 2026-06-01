@@ -104,6 +104,7 @@ public class DocumentController {
     @GetMapping("/api/v1/filiales/{filialeId}/employees/{employeeId}/documents/{documentId}/download")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN_RH', 'RESPONSABLE_FILIALE')")
     @Operation(summary = "Télécharger le fichier d'un document")
+    @SuppressWarnings("null")
     public ResponseEntity<byte[]> download(
             @PathVariable UUID filialeId,
             @PathVariable UUID employeeId,
