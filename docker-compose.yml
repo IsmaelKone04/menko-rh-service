@@ -65,11 +65,11 @@ services:
       SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
       SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
       # JWT — OBLIGATOIRE : définir JWT_SECRET dans .env
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required — generate with: openssl rand -base64 64}
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required — generate with: openssl rand -base64 64}"
       JWT_ACCESS_EXPIRY_MS: ${JWT_ACCESS_EXPIRY_MS:-900000}
       JWT_REFRESH_EXPIRY_DAYS: ${JWT_REFRESH_EXPIRY_DAYS:-7}
       # Chiffrement AES-256 — OBLIGATOIRE : définir APP_ENCRYPTION_KEY dans .env
-      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required — generate with: openssl rand -base64 32}
+      APP_ENCRYPTION_KEY: "${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY is required — generate with: openssl rand -base64 32}"
       # Stockage documents
       APP_STORAGE_BASE_DIR: /app/storage
       # URLs & CORS
@@ -79,7 +79,7 @@ services:
       APP_TRUST_PROXY: ${APP_TRUST_PROXY:-false}
       # Compte admin initial (créé par Flyway au premier démarrage)
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@menko-rh.com}
-      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?APP_ADMIN_PASSWORD is required — set it in .env}
+      APP_ADMIN_PASSWORD: "${APP_ADMIN_PASSWORD:?APP_ADMIN_PASSWORD is required — set it in .env}"
     volumes:
       - menko_storage:/app/storage
     depends_on:

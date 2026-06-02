@@ -23,6 +23,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -136,7 +137,7 @@ class InternshipUseCaseImplTest {
     @Test
     @DisplayName("listByFiliale — délègue au repository")
     void listByFiliale_delegatesToRepository() {
-        when(repository.findByFilialeId(eq(filialeId), any(), any(), anyInt(), anyInt()))
+        when(repository.findByFilialeId(eq(filialeId), isNull(), isNull(), isNull(), anyInt(), anyInt()))
                 .thenReturn(new PagedResult<>(List.of(), 0, 0, 0, 20));
 
         var filter = new InternshipUseCase.InternshipFilter(null, null, null);

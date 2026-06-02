@@ -147,9 +147,9 @@ class DisciplinaryRecordUseCaseImplTest {
     private DisciplinaryType buildDisciplinaryType() {
         return DisciplinaryType.builder()
                 .id(typeId)
-                .code("AVERT")
-                .label("Avertissement")
-                .severity(1)
+                .code(DisciplinarySanctionCode.WARNING)
+                .name("Avertissement")
+                .legalDelayDays(5)
                 .active(true)
                 .build();
     }

@@ -61,7 +61,7 @@ class PayrollElementUseCaseImplTest {
     @DisplayName("getById — retourne l'élément si trouvé")
     void getById_returnsWhenFound() {
         PayrollElement element = buildElement();
-        when(payrollElementRepository.findByIdAndFilialeId(elementId, filialeId)).thenReturn(Optional.of(element));
+        when(payrollElementRepository.findById(elementId)).thenReturn(Optional.of(element));
 
         PayrollElement result = useCase.getById(elementId, filialeId);
 
@@ -71,7 +71,7 @@ class PayrollElementUseCaseImplTest {
     @Test
     @DisplayName("getById — lève PayrollElementNotFoundException si introuvable")
     void getById_throwsWhenNotFound() {
-        when(payrollElementRepository.findByIdAndFilialeId(any(), any())).thenReturn(Optional.empty());
+        when(payrollElementRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCase.getById(elementId, filialeId))
                 .isInstanceOf(PayrollElementNotFoundException.class);
@@ -81,7 +81,7 @@ class PayrollElementUseCaseImplTest {
     @DisplayName("update — met à jour le montant et le libellé")
     void update_updatesAmountAndLabel() {
         PayrollElement existing = buildElement();
-        when(payrollElementRepository.findByIdAndFilialeId(elementId, filialeId)).thenReturn(Optional.of(existing));
+        when(payrollElementRepository.findById(elementId)).thenReturn(Optional.of(existing));
         when(payrollElementRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var command = new PayrollElementUseCase.UpdatePayrollElementCommand(
@@ -98,7 +98,7 @@ class PayrollElementUseCaseImplTest {
     @DisplayName("update — conserve les valeurs existantes si command.amount est null")
     void update_keepsExistingAmountWhenNull() {
         PayrollElement existing = buildElement();
-        when(payrollElementRepository.findByIdAndFilialeId(elementId, filialeId)).thenReturn(Optional.of(existing));
+        when(payrollElementRepository.findById(elementId)).thenReturn(Optional.of(existing));
         when(payrollElementRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var command = new PayrollElementUseCase.UpdatePayrollElementCommand(null, null, null, null);
@@ -112,7 +112,7 @@ class PayrollElementUseCaseImplTest {
     @Test
     @DisplayName("delete — lève PayrollElementNotFoundException si introuvable")
     void delete_throwsWhenNotFound() {
-        when(payrollElementRepository.findByIdAndFilialeId(any(), any())).thenReturn(Optional.empty());
+        when(payrollElementRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCase.delete(elementId, filialeId))
                 .isInstanceOf(PayrollElementNotFoundException.class);
@@ -123,7 +123,7 @@ class PayrollElementUseCaseImplTest {
     @Test
     @DisplayName("delete — supprime si trouvé")
     void delete_deletesWhenFound() {
-        when(payrollElementRepository.findByIdAndFilialeId(elementId, filialeId)).thenReturn(Optional.of(buildElement()));
+        when(payrollElementRepository.findById(elementId)).thenReturn(Optional.of(buildElement()));
 
         useCase.delete(elementId, filialeId);
 
