@@ -1,0 +1,7 @@
+# Override local : utilise le JAR pré-compilé localement (pas de build Maven dans Docker)
+# Usage : mvn clean package -DskipTests -pl menko-boot -am  →  docker-compose up -d
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.local

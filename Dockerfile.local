@@ -1,0 +1,22 @@
+FROM eclipse-temurin:21-jre-alpine
+
+WORKDIR /app
+
+RUN addgroup -S menko && adduser -S menko -G menko && \
+    mkdir -p /app/storage && \
+    chown -R menko:menko /app
+
+COPY --chown=menko:menko menko-boot/target/menko-boot-*.jar app.jar
+
+USER menko
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD wget -qO- http://localhost:8080/actuator/health | grep -q '"status":"UP"' || exit 1
+
+ENTRYPOINT ["java", \
+  "-XX:+UseContainerSupport", \
+  "-XX:MaxRAMPercentage=75.0", \
+  "-Djava.security.egd=file:/dev/./urandom", \
+  "-jar", "app.jar"]
