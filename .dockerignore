@@ -4,6 +4,8 @@
 
 # Maven build output (will be rebuilt inside Docker)
 **/target/
+# Exception: allow the pre-built JAR for Dockerfile.local
+!menko-boot/target/*.jar
 
 # IDE
 .idea/
