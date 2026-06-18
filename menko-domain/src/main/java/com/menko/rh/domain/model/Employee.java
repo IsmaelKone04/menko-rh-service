@@ -40,6 +40,9 @@ public class Employee {
     private final String city;
     private final String country;
 
+    // Qualification académique
+    private QualificationLevel qualificationLevel;
+
     // Emploi
     private final LocalDate hireDate;
     private ContractType contractType;

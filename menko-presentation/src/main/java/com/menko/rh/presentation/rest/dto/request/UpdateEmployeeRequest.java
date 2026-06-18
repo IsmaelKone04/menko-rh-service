@@ -1,6 +1,7 @@
 package com.menko.rh.presentation.rest.dto.request;
 
 import com.menko.rh.domain.model.GenderType;
+import com.menko.rh.domain.model.QualificationLevel;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
@@ -21,6 +22,8 @@ public record UpdateEmployeeRequest(
 
         @Size(max = 100)
         String nationality,
+
+        QualificationLevel qualificationLevel,
 
         @Size(max = 50)
         String nationalId,

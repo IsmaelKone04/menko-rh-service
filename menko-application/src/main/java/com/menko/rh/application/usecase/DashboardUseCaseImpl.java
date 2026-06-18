@@ -30,7 +30,9 @@ public class DashboardUseCaseImpl implements DashboardUseCase {
         long expiring30  = dashboardQueryPort.countExpiringContracts(filialeId, 30);
         long expiring7   = dashboardQueryPort.countExpiringContracts(filialeId, 7);
         long expiredMed  = dashboardQueryPort.countExpiredMedicalVisits(filialeId);
-        long pendingEval = dashboardQueryPort.countPendingEvaluations(filialeId);
+        long pendingEval     = dashboardQueryPort.countPendingEvaluations(filialeId);
+        long totalInternships  = dashboardQueryPort.countTotalInternships(filialeId);
+        long activeInternships = dashboardQueryPort.countActiveInternships(filialeId);
 
         LocalDate now = LocalDate.now();
         double turnoverRate = 0.0;
@@ -51,6 +53,7 @@ public class DashboardUseCaseImpl implements DashboardUseCase {
                 openJobs, pendingLeaves,
                 expiring30, expiring7,
                 expiredMed, pendingEval,
+                totalInternships, activeInternships,
                 turnoverRate, absenteeismRate
         );
     }

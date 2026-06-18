@@ -26,6 +26,8 @@ public class EvaluationResponse {
     private BigDecimal overallScore;
     private String managerComment;
     private String rhComment;
+    private String remarks;
+    private String recommendations;
     private List<EvaluationScoreResponse> scores;
     private LocalDateTime submittedAt;
     private LocalDateTime managerValidatedAt;

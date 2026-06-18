@@ -47,7 +47,11 @@ public class InternshipController {
                         request.studentEmail(), request.studentPhone(),
                         request.school(), request.schoolTutor(),
                         request.companyTutorId(), request.subject(),
-                        request.startDate(), request.endDate(), currentUser.getId()));
+                        request.startDate(), request.endDate(), currentUser.getId(),
+                        request.residenceAddress(), request.nationality(),
+                        request.dateOfBirth(), request.gender(),
+                        request.qualification(), request.contractReference(),
+                        request.stipend(), request.observations()));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Convention créée", toResponse(internship)));
     }
@@ -66,7 +70,10 @@ public class InternshipController {
                         request.studentPhone(), request.studentEmail(),
                         request.school(), request.schoolTutor(),
                         request.companyTutorId(), request.subject(),
-                        request.startDate(), request.endDate()));
+                        request.startDate(), request.endDate(),
+                        request.residenceAddress(), request.nationality(),
+                        request.dateOfBirth(), request.gender(),
+                        request.qualification(), request.stipend(), request.observations()));
         return ResponseEntity.ok(ApiResponse.ok("Convention mise à jour", toResponse(internship)));
     }
 
@@ -201,6 +208,14 @@ public class InternshipController {
                 .createdBy(i.getCreatedBy())
                 .createdAt(i.getCreatedAt())
                 .updatedAt(i.getUpdatedAt())
+                .residenceAddress(i.getResidenceAddress())
+                .nationality(i.getNationality())
+                .dateOfBirth(i.getDateOfBirth())
+                .gender(i.getGender())
+                .qualification(i.getQualification())
+                .contractReference(i.getContractReference())
+                .stipend(i.getStipend())
+                .observations(i.getObservations())
                 .build();
     }
 

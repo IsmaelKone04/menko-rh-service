@@ -1,9 +1,6 @@
 package com.menko.rh.domain.port.in;
 
-import com.menko.rh.domain.model.InternshipAgreement;
-import com.menko.rh.domain.model.InternshipEvaluation;
-import com.menko.rh.domain.model.InternshipRecommendation;
-import com.menko.rh.domain.model.InternshipStatus;
+import com.menko.rh.domain.model.*;
 import com.menko.rh.domain.valueobject.PagedResult;
 
 import java.time.LocalDate;
@@ -24,7 +21,15 @@ public interface InternshipUseCase {
             String subject,
             LocalDate startDate,
             LocalDate endDate,
-            UUID createdBy) {}
+            UUID createdBy,
+            String residenceAddress,
+            String nationality,
+            LocalDate dateOfBirth,
+            GenderType gender,
+            String qualification,
+            String contractReference,
+            java.math.BigDecimal stipend,
+            String observations) {}
 
     record UpdateInternshipCommand(
             String studentPhone,
@@ -34,7 +39,14 @@ public interface InternshipUseCase {
             UUID companyTutorId,
             String subject,
             LocalDate startDate,
-            LocalDate endDate) {}
+            LocalDate endDate,
+            String residenceAddress,
+            String nationality,
+            LocalDate dateOfBirth,
+            GenderType gender,
+            String qualification,
+            java.math.BigDecimal stipend,
+            String observations) {}
 
     record EvaluateInternshipCommand(
             UUID internshipId,

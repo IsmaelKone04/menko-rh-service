@@ -82,6 +82,22 @@ public class DashboardQueryPortAdapter implements DashboardQueryPort {
     }
 
     @Override
+    public long countTotalInternships(UUID filialeId) {
+        Long result = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM internship_agreements WHERE filiale_id = ?",
+                Long.class, filialeId);
+        return result != null ? result : 0L;
+    }
+
+    @Override
+    public long countActiveInternships(UUID filialeId) {
+        Long result = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM internship_agreements WHERE filiale_id = ? AND status = 'ACTIVE'",
+                Long.class, filialeId);
+        return result != null ? result : 0L;
+    }
+
+    @Override
     public List<HeadcountStat> getHeadcountByDepartment(UUID filialeId) {
         return jdbcTemplate.query(
                 "SELECT e.department_id, d.nom AS department_name, " +

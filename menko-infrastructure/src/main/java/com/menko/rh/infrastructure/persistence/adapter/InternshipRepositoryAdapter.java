@@ -88,6 +88,14 @@ public class InternshipRepositoryAdapter implements InternshipRepository {
                 .createdBy(e.getCreatedBy())
                 .createdAt(e.getCreatedAt())
                 .updatedAt(e.getUpdatedAt())
+                .residenceAddress(e.getResidenceAddress())
+                .nationality(e.getNationality())
+                .dateOfBirth(e.getDateOfBirth())
+                .gender(e.getGender())
+                .qualification(e.getQualification())
+                .contractReference(e.getContractReference())
+                .stipend(e.getStipend())
+                .observations(e.getObservations())
                 .build();
     }
 
@@ -109,6 +117,14 @@ public class InternshipRepositoryAdapter implements InternshipRepository {
                 .status(i.getStatus())
                 .convertedEmployeeId(i.getConvertedEmployeeId())
                 .createdBy(i.getCreatedBy())
+                .residenceAddress(i.getResidenceAddress())
+                .nationality(i.getNationality())
+                .dateOfBirth(i.getDateOfBirth())
+                .gender(i.getGender())
+                .qualification(i.getQualification())
+                .contractReference(i.getContractReference())
+                .stipend(i.getStipend())
+                .observations(i.getObservations())
                 .build();
     }
 

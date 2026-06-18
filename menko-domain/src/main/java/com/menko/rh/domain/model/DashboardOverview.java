@@ -11,6 +11,8 @@ public record DashboardOverview(
         long expiringContractsNext7Days,
         long expiredMedicalVisits,
         long pendingEvaluations,
+        long totalInternships,
+        long activeInternships,
         double monthlyTurnoverRate,
         double absenteeismRate
 ) {}

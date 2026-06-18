@@ -3,6 +3,7 @@ package com.menko.rh.presentation.rest.dto.response;
 import com.menko.rh.domain.model.ContractType;
 import com.menko.rh.domain.model.EmploymentStatus;
 import com.menko.rh.domain.model.GenderType;
+import com.menko.rh.domain.model.QualificationLevel;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -27,6 +28,7 @@ public class EmployeeResponse {
     private final LocalDate dateOfBirth;
     private final GenderType gender;
     private final String nationality;
+    private final QualificationLevel qualificationLevel;
     private final String nationalId;
     private final String cnpsNumber;
 

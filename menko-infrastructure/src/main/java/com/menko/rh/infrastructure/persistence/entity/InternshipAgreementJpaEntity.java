@@ -1,11 +1,13 @@
 package com.menko.rh.infrastructure.persistence.entity;
 
+import com.menko.rh.domain.model.GenderType;
 import com.menko.rh.domain.model.InternshipStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -69,6 +71,32 @@ public class InternshipAgreementJpaEntity {
 
     @Column(name = "created_by", nullable = false)
     private UUID createdBy;
+
+    // Champs CDC (conformité réglementaire)
+    @Column(name = "residence_address", columnDefinition = "TEXT")
+    private String residenceAddress;
+
+    @Column(length = 100)
+    private String nationality;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gender", length = 20)
+    private GenderType gender;
+
+    @Column(length = 255)
+    private String qualification;
+
+    @Column(name = "contract_reference", length = 100)
+    private String contractReference;
+
+    @Column(name = "stipend", precision = 15, scale = 2)
+    private BigDecimal stipend;
+
+    @Column(columnDefinition = "TEXT")
+    private String observations;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

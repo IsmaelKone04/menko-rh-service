@@ -42,6 +42,7 @@ public class EmployeeController {
                 request.userId(), filialeId, request.departmentId(), request.positionId(),
                 request.managerId(), request.firstName(), request.lastName(),
                 request.dateOfBirth(), request.gender(), request.nationality(),
+                request.qualificationLevel(),
                 request.nationalId(), request.cnpsNumber(), request.professionalEmail(),
                 request.personalEmail(), request.phonePrimary(), request.phoneSecondary(),
                 request.address(), request.city(), request.country(),
@@ -62,6 +63,7 @@ public class EmployeeController {
         Employee employee = employeeUseCase.updateEmployee(new EmployeeUseCase.UpdateEmployeeCommand(
                 id, filialeId, request.firstName(), request.lastName(),
                 request.dateOfBirth(), request.gender(), request.nationality(),
+                request.qualificationLevel(),
                 request.nationalId(), request.cnpsNumber(), request.personalEmail(),
                 request.phonePrimary(), request.phoneSecondary(),
                 request.address(), request.city(), request.country(), currentUser.getId()));
@@ -249,6 +251,7 @@ public class EmployeeController {
                 .dateOfBirth(e.getDateOfBirth())
                 .gender(e.getGender())
                 .nationality(e.getNationality())
+                .qualificationLevel(e.getQualificationLevel())
                 .nationalId(e.getNationalId())
                 .cnpsNumber(e.getCnpsNumber())
                 .professionalEmail(e.getProfessionalEmail())

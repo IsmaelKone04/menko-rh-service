@@ -39,6 +39,14 @@ public class InternshipUseCaseImpl implements InternshipUseCase {
                 .createdBy(cmd.createdBy())
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
+                .residenceAddress(cmd.residenceAddress())
+                .nationality(cmd.nationality())
+                .dateOfBirth(cmd.dateOfBirth())
+                .gender(cmd.gender())
+                .qualification(cmd.qualification())
+                .contractReference(cmd.contractReference())
+                .stipend(cmd.stipend())
+                .observations(cmd.observations())
                 .build();
         return repository.save(internship);
     }
@@ -55,6 +63,13 @@ public class InternshipUseCaseImpl implements InternshipUseCase {
                 .subject(cmd.subject())
                 .startDate(cmd.startDate())
                 .endDate(cmd.endDate())
+                .residenceAddress(cmd.residenceAddress())
+                .nationality(cmd.nationality())
+                .dateOfBirth(cmd.dateOfBirth())
+                .gender(cmd.gender())
+                .qualification(cmd.qualification())
+                .stipend(cmd.stipend())
+                .observations(cmd.observations())
                 .updatedAt(LocalDateTime.now())
                 .build());
     }

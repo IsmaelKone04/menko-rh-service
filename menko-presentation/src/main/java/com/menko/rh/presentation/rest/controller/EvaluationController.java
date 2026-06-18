@@ -205,6 +205,8 @@ public class EvaluationController {
                 .overallScore(e.getOverallScore())
                 .managerComment(e.getManagerComment())
                 .rhComment(e.getRhComment())
+                .remarks(e.getRemarks())
+                .recommendations(e.getRecommendations())
                 .scores(e.getScores() == null ? List.of() :
                         e.getScores().stream().map(this::toScoreResponse).toList())
                 .submittedAt(e.getSubmittedAt())

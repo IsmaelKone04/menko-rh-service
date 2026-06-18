@@ -61,6 +61,12 @@ public class EvaluationJpaEntity {
     @Column(name = "rh_comment", columnDefinition = "TEXT")
     private String rhComment;
 
+    @Column(columnDefinition = "TEXT")
+    private String remarks;
+
+    @Column(columnDefinition = "TEXT")
+    private String recommendations;
+
     @Column(name = "submitted_at")
     private LocalDateTime submittedAt;
 

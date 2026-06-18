@@ -3,6 +3,7 @@ package com.menko.rh.infrastructure.persistence.entity;
 import com.menko.rh.domain.model.ContractType;
 import com.menko.rh.domain.model.EmploymentStatus;
 import com.menko.rh.domain.model.GenderType;
+import com.menko.rh.domain.model.QualificationLevel;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -67,6 +68,10 @@ public class EmployeeJpaEntity {
 
     @Column(length = 100)
     private String nationality;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "qualification_level", length = 20)
+    private QualificationLevel qualificationLevel;
 
     @Column(name = "national_id", length = 50)
     private String nationalId;

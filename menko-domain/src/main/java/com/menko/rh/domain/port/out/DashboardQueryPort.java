@@ -21,6 +21,10 @@ public interface DashboardQueryPort {
 
     long countPendingEvaluations(UUID filialeId);
 
+    long countTotalInternships(UUID filialeId);
+
+    long countActiveInternships(UUID filialeId);
+
     List<HeadcountStat> getHeadcountByDepartment(UUID filialeId);
 
     List<TurnoverStat> getTurnoverStats(UUID filialeId, int year, Integer month);
